@@ -1,0 +1,33 @@
+<form th:action="@{/create}" th:object="${dto}" method="post" class="p-5 space-y-4">
+                <!-- 1. rankName -->
+                <div>
+                    <label for="rank-name-input" class="block text-xs font-bold text-slate-700 mb-1.5">
+                        ရာထူး / အဆင့် (Rank Name) <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="text" id="rank-name-input" th:field="*{rankname}" required placeholder="ဥပမာ - Senior, Junior, Manager, Staff"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                </div>
+
+                <!-- 2. work -->
+                <div>
+                    <label for="work-input" class="block text-xs font-bold text-slate-700 mb-1.5">
+                        အလုပ်တာဝန် (Work) <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="text" id="work-input" th:field="*{work}" required placeholder="ဥပမာ - Backend Developer, HR Officer, Accountant"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                </div>
+
+                <!-- 3. status -->
+                <div>
+                    <label for="status-select" class="block text-xs font-bold text-slate-700 mb-1.5">
+                        အခြေအနေ (Status) <span class="text-rose-500">*</span>
+                    </label>
+                    <select id="status-select" th:field="*{workenum}" required
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                        <option value="ACTIVE">Active (အသုံးပြုနေဆဲ)</option>
+                        <option value="INACTIVE">Inactive (ရပ်နားထားသည်)</option>
+                    </select>
+                </div>
+
+               <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shadow-2xs cursor-pointer">လုပ်ငန်းတာဝန် အသစ်ထည့်ရန်</button>
+            </form>

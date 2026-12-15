@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="my" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ဝန်ထမ်းစာရင်း စီမံခန့်ခွဲမှု - ရုံးတက်/ရုံးဆင်း စနစ်</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans Myanmar & Padauk & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;600;700&family=Padauk:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans Myanmar"', '"Padauk"', '"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"Plus Jakarta Sans"', 'ui-monospace', 'monospace'],
+                    },
+                    animation: {
+                        'slide-in': 'slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                    },
+                    keyframes: {
+                        slideIn: {
+                            '0%': { opacity: '0', transform: 'translateY(-8px) scale(0.98)' },
+                            '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: "Noto Sans Myanmar", "Padauk", "Plus Jakarta Sans", sans-serif;
+            background-color: #f8fafc;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Top Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-2xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center text-white shadow-md shadow-emerald-200 shrink-0">
+                        <i data-lucide="users" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h1 class="text-base sm:text-xl font-bold text-slate-900 leading-tight">
+                                ဝန်ထမ်းစာရင်း စီမံခန့်ခွဲမှု (Employee CRUD)
+                            </h1>
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80">
+                                <i data-lucide="building" class="w-3 h-3"></i>
+                                ဌာန: ပင်မရုံးချုပ်
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-0.5">templates/employee/list.html • လက်ဗွေစက် ID / PIN နှင့် ဝန်ထမ်း ချိတ်ဆက်ရန်</p>
+                    </div>
+                </div>
+
+                <nav class="flex flex-wrap items-center gap-2">
+                    <a th:href="@{/dashboard}"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                        <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a th:href="@{/employee}"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-2xs">
+                        <i data-lucide="users" class="w-3.5 h-3.5"></i>
+                        <span>ဝန်ထမ်းစာရင်း</span>
+                    </a>
+                    <a th:href="@{/work}"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold transition">
+                        <i data-lucide="briefcase" class="w-3.5 h-3.5"></i>
+                        <span>အလုပ်တာဝန်</span>
+                    </a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left Form (4 Cols): Create / Update Employee -->
+        <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between">
+                <div>
+                    <h2 id="form-title" class="text-sm sm:text-base font-bold text-slate-900">ဝန်ထမ်း အသစ်ထည့်ရန်</h2>
+                    <p id="form-endpoint" class="text-[11px] text-slate-500">Spring Boot API: POST /api/employees</p>
+                </div>
+                <button id="cancel-edit-btn" type="button" onclick="resetForm()"
+                    class="hidden px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold transition cursor-pointer">
+                    ပယ်ဖျက်ရန်
+                </button>
+            </div>
+
+            <form onsubmit="submitEmployee(event)" class="p-5 space-y-4">
+                <div>
+                    <label for="emp-pin" class="block text-xs font-bold text-slate-700 mb-1.5">
+                        လက်ဗွေစက် ID / PIN <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="text" id="emp-pin" required placeholder="ဥပမာ - 1001"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-mono font-bold text-slate-900 focus:border-indigo-500 focus:outline-none disabled:bg-slate-100 disabled:text-slate-500">
+                </div>
+
+                <div>
+                    <label for="emp-name" class="block text-xs font-bold text-slate-700 mb-1.5">
+                        ဝန်ထမ်း အမည် <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="text" id="emp-name" required placeholder="ဥပမာ - မောင်ကျော်ဇင်"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 focus:border-indigo-500 focus:outline-none">
+                </div>
+
+                <div>
+                    <label for="emp-role" class="block text-xs font-bold text-slate-700 mb-1.5">
+                        အလုပ်တာဝန် <span class="text-rose-500">*</span>
+                    </label>
+                    <select id="emp-role" required
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-900 focus:border-indigo-500 focus:outline-none">
+                    </select>
+                </div>
+
+                <button id="submit-btn" type="submit"
+                    class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition cursor-pointer">
+                    <i data-lucide="user-plus" class="w-4 h-4"></i>
+                    <span>ဝန်ထမ်း မှတ်တမ်း သိမ်းဆည်းမည်</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- Right Table (8 Cols): Employee Table -->
+        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h3 class="text-sm sm:text-base font-bold text-slate-900">ဝန်ထမ်းစာရင်း (Employee Table)</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">စက် ID / PIN နှင့် ချိတ်ဆက်ထားသော ဝန်ထမ်းစာရင်း</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <input type="text" id="search-input" oninput="renderTable()" placeholder="PIN သို့မဟုတ် အမည် ရှာရန်..."
+                        class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs text-slate-900 focus:border-indigo-500 focus:outline-none">
+                    <select id="role-filter" onchange="renderTable()"
+                        class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs text-slate-700 font-medium focus:border-indigo-500 focus:outline-none">
+                    </select>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                            <th class="py-3 px-4">စဉ်</th>
+                            <th class="py-3 px-4">စက် ID / PIN</th>
+                            <th class="py-3 px-4">ဝန်ထမ်း အမည်</th>
+                            <th class="py-3 px-4">အလုပ်တာဝန်</th>
+                            <th class="py-3 px-4 text-right">လုပ်ဆောင်ချက်</th>
+                        </tr>
+                    </thead>
+                    <tbody id="emp-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <script>
+        const API_BASE = '/api';
+        let roles = [];
+        let employees = [];
+        let editingId = null;
+
+        async function apiRequest(path, options = {}) {
+            const res = await fetch(`${API_BASE}${path}`, {
+                headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+                ...options
+            });
+            if (!res.ok) {
+                let msg = `HTTP ${res.status}`;
+                try { const d = await res.json(); msg = d.message || d.error || msg; }
+                catch (_) { const t = await res.text(); if (t) msg = t; }
+                throw new Error(msg);
+            }
+            if (res.status === 204) return null;
+            const ct = res.headers.get('content-type') || '';
+            return ct.includes('application/json') ? res.json() : null;
+        }
+
+        async function loadData() {
+            try {
+                const [rolesRes, empsRes] = await Promise.all([
+                    apiRequest('/roles'),
+                    apiRequest('/employees')
+                ]);
+                roles = Array.isArray(rolesRes)
+                    ? rolesRes.map((r, i) => ({ id: r.id ?? i + 1, name: r.roleName || r.name || '', code: r.roleCode || r.code || '' }))
+                    : [];
+                employees = Array.isArray(empsRes)
+                    ? empsRes.map(e => ({
+                        id: String(e.empId ?? e.id ?? ''),
+                        name: e.fullName || e.name || '',
+                        role: e.jobRoleName || e.jobRole || e.role || ''
+                    }))
+                    : [];
+                populateRoleSelects();
+                renderTable();
+            } catch (err) {
+                showToast('API ချိတ်ဆက်မှု မအောင်မြင်ပါ', err.message, 'warn');
+            }
+        }
+
+        function populateRoleSelects() {
+            const formSelect = document.getElementById('emp-role');
+            const prevForm = formSelect.value;
+            formSelect.innerHTML = '';
+            roles.forEach(r => {
+                const opt = document.createElement('option');
+                opt.value = r.name;
+                opt.textContent = r.code ? `${r.name} (${r.code})` : r.name;
+                formSelect.appendChild(opt);
+            });
+            if (prevForm && roles.some(r => r.name === prevForm)) formSelect.value = prevForm;
+
+            const filterSelect = document.getElementById('role-filter');
+            const prevFilter = filterSelect.value || 'ALL';
+            filterSelect.innerHTML = '<option value="ALL">အလုပ်တာဝန်: အားလုံး</option>';
+            roles.forEach(r => {
+                const opt = document.createElement('option');
+                opt.value = r.name;
+                opt.textContent = r.name;
+                filterSelect.appendChild(opt);
+            });
+            filterSelect.value = roles.some(r => r.name === prevFilter) ? prevFilter : 'ALL';
+        }
+
+        function startEdit(id) {
+            const emp = employees.find(e => e.id === id);
+            if (!emp) return;
+            editingId = emp.id;
+            document.getElementById('form-title').textContent = 'ဝန်ထမ်း အချက်အလက် ပြင်ဆင်ရန်';
+            document.getElementById('form-endpoint').textContent = `Spring Boot API: PUT /api/employees/${emp.id}`;
+            document.getElementById('cancel-edit-btn').classList.remove('hidden');
+
+            const pinInput = document.getElementById('emp-pin');
+            pinInput.value = emp.id;
+            pinInput.disabled = true;
+
+            document.getElementById('emp-name').value = emp.name;
+            document.getElementById('emp-role').value = emp.role;
+
+            const btn = document.getElementById('submit-btn');
+            btn.className = 'w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold transition cursor-pointer';
+            btn.innerHTML = '<i data-lucide="save" class="w-4 h-4"></i><span>ပြင်ဆင်ချက် သိမ်းဆည်းမည်</span>';
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function resetForm() {
+            editingId = null;
+            document.getElementById('form-title').textContent = 'ဝန်ထမ်း အသစ်ထည့်ရန်';
+            document.getElementById('form-endpoint').textContent = 'Spring Boot API: POST /api/employees';
+            document.getElementById('cancel-edit-btn').classList.add('hidden');
+
+            const pinInput = document.getElementById('emp-pin');
+            pinInput.value = '';
+            pinInput.disabled = false;
+            document.getElementById('emp-name').value = '';
+
+            const btn = document.getElementById('submit-btn');
+            btn.className = 'w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition cursor-pointer';
+            btn.innerHTML = '<i data-lucide="user-plus" class="w-4 h-4"></i><span>ဝန်ထမ်း မှတ်တမ်း သိမ်းဆည်းမည်</span>';
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        async function submitEmployee(event) {
+            event.preventDefault();
+            const empId = document.getElementById('emp-pin').value.trim();
+            const fullName = document.getElementById('emp-name').value.trim();
+            const jobRoleName = document.getElementById('emp-role').value;
+            if (!empId || !fullName || !jobRoleName) return;
+
+            try {
+                if (editingId) {
+                    await apiRequest(`/employees/${encodeURIComponent(editingId)}`, {
+                        method: 'PUT',
+                        body: JSON.stringify({ empId: editingId, fullName, jobRoleName })
+                    });
+                    resetForm();
+                    await loadData();
+                    showToast('ပြင်ဆင်ချက် သိမ်းဆည်းပြီးပါပြီ', `${fullName} (PIN: ${empId})`);
+                } else {
+                    await apiRequest('/employees', {
+                        method: 'POST',
+                        body: JSON.stringify({ empId, fullName, jobRoleName })
+                    });
+                    resetForm();
+                    await loadData();
+                    showToast('ဝန်ထမ်း အသစ်ထည့်ပြီးပါပြီ', `${fullName} (PIN: ${empId})`);
+                }
+            } catch (err) {
+                showToast('သိမ်းဆည်း၍ မရပါ', err.message, 'warn');
+            }
+        }
+
+        async function deleteEmployee(id, name) {
+            try {
+                await apiRequest(`/employees/${encodeURIComponent(id)}`, { method: 'DELETE' });
+                if (editingId === id) resetForm();
+                await loadData();
+                showToast('ဝန်ထမ်း ဖျက်ပြီးပါပြီ', `${name} (PIN: ${id})`);
+            } catch (err) {
+                showToast('ဖျက်၍ မရပါ', err.message, 'warn');
+            }
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('emp-tbody');
+            const q = document.getElementById('search-input').value.toLowerCase().trim();
+            const role = document.getElementById('role-filter').value;
+            tbody.innerHTML = '';
+
+            employees.filter(e => {
+                if (role !== 'ALL' && e.role !== role) return false;
+                if (q && !e.name.toLowerCase().includes(q) && !e.id.toLowerCase().includes(q)) return false;
+                return true;
+            }).forEach((emp, idx) => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50/90 transition';
+                tr.innerHTML = `
+                    <td class="py-3 px-4 font-mono text-xs text-slate-400">${idx + 1}</td>
+                    <td class="py-3 px-4 whitespace-nowrap">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 font-mono text-xs font-bold border border-slate-200">
+                            <i data-lucide="fingerprint" class="w-3.5 h-3.5 text-indigo-600"></i>${emp.id}
+                        </span>
+                    </td>
+                    <td class="py-3 px-4 whitespace-nowrap font-bold text-slate-800 text-sm">${emp.name}</td>
+                    <td class="py-3 px-4 whitespace-nowrap">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">${emp.role}</span>
+                    </td>
+                    <td class="py-3 px-4 whitespace-nowrap text-right">
+                        <div class="inline-flex items-center gap-1">
+                            <button type="button" onclick="startEdit('${emp.id}')" title="ပြင်ဆင်ရန်"
+                                class="p-1.5 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition cursor-pointer">
+                                <i data-lucide="pencil" class="w-4 h-4"></i>
+                            </button>
+                            <button type="button" onclick="deleteEmployee('${emp.id}', '${emp.name.replace(/'/g, "\\'")}')" title="ဖျက်ရန်"
+                                class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function showToast(title, message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const borderClass = type === 'warn' ? 'border-amber-500' : 'border-emerald-600';
+            const iconWrapClass = type === 'warn' ? 'bg-amber-50 text-amber-600' : 'bg-emerald-50 text-emerald-600';
+            const iconName = type === 'warn' ? 'alert-circle' : 'check-circle';
+            toast.className = `pointer-events-auto bg-white border-l-4 ${borderClass} rounded-xl shadow-lg p-3.5 flex items-start gap-3 animate-slide-in`;
+            toast.innerHTML = `
+                <div class="w-8 h-8 rounded-lg ${iconWrapClass} flex items-center justify-center shrink-0">
+                    <i data-lucide="${iconName}" class="w-4 h-4"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-xs font-bold text-slate-800">${title}</p>
+                    <p class="text-[11px] text-slate-600 mt-0.5 break-words">${message}</p>
+                </div>
+            `;
+            container.appendChild(toast);
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+            setTimeout(() => toast.remove(), 3500);
+        }
+
+        window.onload = async function () {
+            await loadData();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="my" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ရုံးတက်/ရုံးဆင်း လက်ဗွေမှတ်တမ်း စနစ် - Dashboard</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans Myanmar & Padauk & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;600;700&family=Padauk:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans Myanmar"', '"Padauk"', '"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"Plus Jakarta Sans"', 'ui-monospace', 'monospace'],
+                    },
+                    animation: {
+                        'slide-in': 'slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                    },
+                    keyframes: {
+                        slideIn: {
+                            '0%': { opacity: '0', transform: 'translateY(-8px) scale(0.98)' },
+                            '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: "Noto Sans Myanmar", "Padauk", "Plus Jakarta Sans", sans-serif;
+            background-color: #f8fafc;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Top Navigation & Hardware Status Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-2xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+
+                <!-- Brand & Single Department Context -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-md shadow-indigo-200 shrink-0">
+                            <i data-lucide="fingerprint" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h1 class="text-base sm:text-xl font-bold text-slate-900 leading-tight">
+                                    ရုံးတက်/ရုံးဆင်း လက်ဗွေမှတ်တမ်း စနစ်
+                                </h1>
+                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80">
+                                    <i data-lucide="building" class="w-3 h-3"></i>
+                                    ဌာန: ပင်မရုံးချုပ်
+                                </span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-0.5">Spring Boot Thymeleaf Biometric Attendance Dashboard</p>
+                        </div>
+                    </div>
+
+                    <!-- Mobile Clock -->
+                    <div class="text-right lg:hidden">
+                        <div id="live-clock-mobile" class="text-sm font-bold font-mono text-indigo-600">00:00:00 AM</div>
+                        <div id="live-date-mobile" class="text-[11px] text-slate-500">...</div>
+                    </div>
+                </div>
+
+                <!-- Right Side: Page Links, Device Status, Sync & Live Clock -->
+                <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+
+                    <!-- Thymeleaf Page Links to /employee & /work -->
+                    <nav class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                        <a th:href="@{/dashboard}"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold shadow-2xs">
+                            <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i>
+                            <span>Dashboard</span>
+                        </a>
+                        <a th:href="@{/employee}"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-slate-700 hover:bg-white text-xs font-semibold transition">
+                            <i data-lucide="users" class="w-3.5 h-3.5 text-emerald-600"></i>
+                            <span>ဝန်ထမ်းစာရင်း</span>
+                        </a>
+                        <a th:href="@{/work}"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-slate-700 hover:bg-white text-xs font-semibold transition">
+                            <i data-lucide="briefcase" class="w-3.5 h-3.5 text-indigo-600"></i>
+                            <span>အလုပ်တာဝန်</span>
+                        </a>
+                    </nav>
+
+                    <!-- Fingerprint Device Pill -->
+                    <div class="flex items-center gap-2.5 bg-emerald-50/70 border border-emerald-200 px-3.5 py-2 rounded-xl">
+                        <span class="relative flex h-2.5 w-2.5 shrink-0">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                        </span>
+                        <div class="text-xs leading-tight">
+                            <span class="font-bold text-slate-800">လက်ဗွေစက်: Online</span>
+                            <span class="font-mono text-[11px] text-emerald-700 font-semibold ml-1.5">• IP: 192.168.1.201</span>
+                        </div>
+                    </div>
+
+                    <!-- Sync Button -->
+                    <button id="sync-btn" onclick="syncFromBackend()" type="button"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition cursor-pointer">
+                        <i id="sync-icon" data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                        <span>ဒေတာပြန်ယူရန် (Sync)</span>
+                    </button>
+
+                    <!-- Desktop Clock -->
+                    <div class="hidden lg:block text-right pl-3 border-l border-slate-200">
+                        <div id="live-clock" class="text-base font-bold font-mono text-indigo-600 tracking-wide">00:00:00 AM</div>
+                        <div id="live-date" class="text-[11px] text-slate-500 font-medium">ရက်စွဲ တွက်ချက်နေသည်...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dashboard Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
+
+        <!-- Period Tabs & Pickers -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 shadow-2xs flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+            <div class="grid grid-cols-3 sm:inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200/80 gap-1">
+                <button id="tab-daily" onclick="switchPeriod('daily')" type="button"
+                    class="flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-indigo-600 text-white shadow-2xs">
+                    <i data-lucide="calendar-check" class="w-4 h-4 shrink-0"></i>
+                    <span>တစ်ရက်တာမှတ်တမ်း</span>
+                </button>
+                <button id="tab-monthly" onclick="switchPeriod('monthly')" type="button"
+                    class="flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-600 hover:text-slate-900 hover:bg-white/60">
+                    <i data-lucide="calendar-days" class="w-4 h-4 shrink-0"></i>
+                    <span>တစ်လတာမှတ်တမ်း</span>
+                </button>
+                <button id="tab-yearly" onclick="switchPeriod('yearly')" type="button"
+                    class="flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-600 hover:text-slate-900 hover:bg-white/60">
+                    <i data-lucide="calendar-range" class="w-4 h-4 shrink-0"></i>
+                    <span>တစ်နှစ်တာမှတ်တမ်း</span>
+                </button>
+            </div>
+
+            <!-- Period Selectors -->
+            <div class="flex flex-wrap items-center justify-end gap-2.5">
+                <div id="selector-daily" class="flex items-center gap-2">
+                    <label for="daily-date-picker" class="text-xs font-semibold text-slate-500">ရက်စွဲ:</label>
+                    <input type="date" id="daily-date-picker" onchange="loadDailyData()"
+                        class="px-3 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-mono font-semibold text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none">
+                </div>
+
+                <div id="selector-monthly" class="hidden items-center gap-2">
+                    <label for="month-picker" class="text-xs font-semibold text-slate-500">လ:</label>
+                    <input type="month" id="month-picker" onchange="loadMonthlyData()"
+                        class="px-3 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-mono font-semibold text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none">
+                </div>
+
+                <div id="selector-yearly" class="hidden items-center gap-2">
+                    <label for="year-picker" class="text-xs font-semibold text-slate-500">ခုနှစ်:</label>
+                    <select id="year-picker" onchange="loadYearlyData()"
+                        class="px-3 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-semibold text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none">
+                        <option value="2026">၂၀၂၆ ခုနှစ်</option>
+                        <option value="2025">၂၀၂၅ ခုနှစ်</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dynamic Summary KPI Cards -->
+        <section id="kpi-section" class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs">
+                <div class="flex items-center justify-between mb-3">
+                    <span id="kpi-1-title" class="text-xs font-semibold text-slate-500">စုစုပေါင်း ဝန်ထမ်း</span>
+                    <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                        <i id="kpi-1-icon" data-lucide="users" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <div class="flex items-baseline justify-between gap-2">
+                    <div id="kpi-1-val" class="text-2xl sm:text-3xl font-bold text-slate-800 font-mono">0</div>
+                    <span id="kpi-1-sub" class="text-[11px] font-medium text-slate-400 truncate">စာရင်းရှိ ဝန်ထမ်း</span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs">
+                <div class="flex items-center justify-between mb-3">
+                    <span id="kpi-2-title" class="text-xs font-semibold text-slate-500">ယနေ့ ရုံးတက်ပြီး</span>
+                    <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                        <i id="kpi-2-icon" data-lucide="user-check" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <div class="flex items-baseline justify-between gap-2">
+                    <div id="kpi-2-val" class="text-2xl sm:text-3xl font-bold text-emerald-600 font-mono">0</div>
+                    <span id="kpi-2-sub" class="text-[11px] font-medium text-emerald-600/80 truncate">စက်မှတ်တမ်းရှိသူ</span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs">
+                <div class="flex items-center justify-between mb-3">
+                    <span id="kpi-3-title" class="text-xs font-semibold text-slate-500">နောက်ကျသူ</span>
+                    <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                        <i id="kpi-3-icon" data-lucide="clock-alert" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <div class="flex items-baseline justify-between gap-2">
+                    <div id="kpi-3-val" class="text-2xl sm:text-3xl font-bold text-amber-600 font-mono">0</div>
+                    <span id="kpi-3-sub" class="text-[11px] font-medium text-amber-600/80 truncate">09:00 AM နောက်ပိုင်း</span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs">
+                <div class="flex items-center justify-between mb-3">
+                    <span id="kpi-4-title" class="text-xs font-semibold text-slate-500">ပျက်ကွက်သူ</span>
+                    <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                        <i id="kpi-4-icon" data-lucide="user-x" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <div class="flex items-baseline justify-between gap-2">
+                    <div id="kpi-4-val" class="text-2xl sm:text-3xl font-bold text-rose-600 font-mono">0</div>
+                    <span id="kpi-4-sub" class="text-[11px] font-medium text-rose-600/80 truncate">မတက်ရောက်သေးသူ</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 1: DAILY ATTENDANCE VIEW -->
+        <section id="view-daily" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Left: Live Punch Log -->
+            <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden flex flex-col">
+                <div class="p-4 sm:p-5 border-b border-slate-200 bg-slate-50/70">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <div class="flex items-center gap-2">
+                            <span class="relative flex h-2.5 w-2.5">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500"></span>
+                            </span>
+                            <h2 class="text-sm sm:text-base font-bold text-slate-800">တိုက်ရိုက် လက်ဗွေနှိပ်မှု မှတ်တမ်း</h2>
+                        </div>
+                        <span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-slate-200/80 text-slate-600">Live</span>
+                    </div>
+                    <p class="text-xs text-slate-500">လက်ဗွေစက်မှ နောက်ဆုံးပေးပို့ထားသော မှတ်တမ်းများ</p>
+                </div>
+
+                <div id="live-feed-list" class="p-4 space-y-2.5 max-h-[520px] overflow-y-auto divide-y divide-slate-100"></div>
+            </div>
+
+            <!-- Right: Daily Attendance Table -->
+            <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-2xs flex flex-col overflow-hidden">
+                <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col gap-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                                <span class="w-2 h-5 bg-indigo-600 rounded-full"></span>
+                                <span id="daily-table-heading">တစ်ရက်တာ ရုံးတက်/ရုံးဆင်း မှတ်တမ်းဇယား</span>
+                            </h2>
+                            <p class="text-xs text-slate-500 mt-0.5">ဝန်ထမ်းတစ်ဦးချင်းစီ၏ အလုပ်တာဝန်၊ ရုံးတက်/ရုံးဆင်း အချိန်နှင့် ကြာချိန်</p>
+                        </div>
+
+                        <button onclick="exportDailyCSV()" type="button"
+                            class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-medium transition cursor-pointer self-start sm:self-auto">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            <span>CSV ထုတ်ယူရန်</span>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                        <div class="sm:col-span-5 relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                <i data-lucide="search" class="w-4 h-4"></i>
+                            </div>
+                            <input type="text" id="daily-search-input" oninput="renderDailyTable()" placeholder="ဝန်ထမ်းအမည် သို့မဟုတ် PIN ရှာရန်..."
+                                class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-800 focus:border-indigo-500 focus:outline-none">
+                        </div>
+
+                        <div class="sm:col-span-4">
+                            <select id="daily-role-filter" onchange="renderDailyTable()"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs text-slate-700 font-medium focus:border-indigo-500 focus:outline-none">
+                            </select>
+                        </div>
+
+                        <div class="sm:col-span-3">
+                            <select id="daily-status-filter" onchange="renderDailyTable()"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs text-slate-700 font-medium focus:border-indigo-500 focus:outline-none">
+                                <option value="ALL">အခြေအနေ: အားလုံး</option>
+                                <option value="ON_TIME">အချိန်မှန် (On Time)</option>
+                                <option value="LATE">နောက်ကျ (Late)</option>
+                                <option value="CHECKED_OUT">ရုံးဆင်းပြီး (Checked Out)</option>
+                                <option value="ABSENT">ပျက်ကွက် (Absent)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50/90 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                                <th class="py-3.5 px-4">ဝန်ထမ်း (စက် PIN)</th>
+                                <th class="py-3.5 px-4">အလုပ်တာဝန်</th>
+                                <th class="py-3.5 px-4">ရုံးတက်ချိန်</th>
+                                <th class="py-3.5 px-4">ရုံးဆင်းချိန်</th>
+                                <th class="py-3.5 px-4">ကြာချိန်</th>
+                                <th class="py-3.5 px-4 text-right">အခြေအနေ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="daily-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 2: MONTHLY ATTENDANCE VIEW -->
+        <section id="view-monthly" class="hidden flex-col gap-6">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+                <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                            <span class="w-2 h-5 bg-indigo-600 rounded-full"></span>
+                            <span id="monthly-table-heading">တစ်လတာ ရုံးတက်/ရုံးဆင်း အနှစ်ချုပ်မှတ်တမ်း</span>
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">ဝန်ထမ်းတစ်ဦးချင်းစီ၏ အလုပ်တာဝန်အလိုက် ရုံးတက်ရက်၊ နောက်ကျရက်နှင့် ရုံးတက်နှုန်း</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <input type="text" id="monthly-search-input" oninput="renderMonthlyTable()" placeholder="ဝန်ထမ်းအမည် / PIN ရှာရန်..."
+                            class="px-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-800 focus:border-indigo-500 focus:outline-none">
+
+                        <select id="monthly-role-filter" onchange="renderMonthlyTable()"
+                            class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs text-slate-700 font-medium focus:border-indigo-500 focus:outline-none">
+                        </select>
+
+                        <button onclick="exportMonthlyCSV()" type="button"
+                            class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-medium transition cursor-pointer">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            <span>CSV ထုတ်ယူရန်</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50/90 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                                <th class="py-3.5 px-4">ဝန်ထမ်း (စက် PIN)</th>
+                                <th class="py-3.5 px-4">အလုပ်တာဝန်</th>
+                                <th class="py-3.5 px-4">ရုံးတက်ရက်</th>
+                                <th class="py-3.5 px-4">အချိန်မှန်</th>
+                                <th class="py-3.5 px-4">နောက်ကျ</th>
+                                <th class="py-3.5 px-4">ပျက်ကွက်</th>
+                                <th class="py-3.5 px-4">ပျမ်းမျှ တက်/ဆင်းချိန်</th>
+                                <th class="py-3.5 px-4 text-right">ရုံးတက်နှုန်း (%)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="monthly-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 3: YEARLY ATTENDANCE VIEW -->
+        <section id="view-yearly" class="hidden flex-col gap-6">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+                <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                            <span class="w-2 h-5 bg-indigo-600 rounded-full"></span>
+                            <span id="yearly-table-heading">တစ်နှစ်တာ ဝန်ထမ်းအလိုက် ရုံးတက်/ရုံးဆင်း မှတ်တမ်း</span>
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">တစ်နှစ်တာ စုစုပေါင်း ရုံးတက်ရက်၊ နောက်ကျရက်၊ ပျက်ကွက်ရက်နှင့် အလုပ်ချိန်နာရီ</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <input type="text" id="yearly-search-input" oninput="renderYearlyTable()" placeholder="ဝန်ထမ်းအမည် / PIN ရှာရန်..."
+                            class="px-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-800 focus:border-indigo-500 focus:outline-none">
+
+                        <select id="yearly-role-filter" onchange="renderYearlyTable()"
+                            class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs text-slate-700 font-medium focus:border-indigo-500 focus:outline-none">
+                        </select>
+
+                        <button onclick="exportYearlyCSV()" type="button"
+                            class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-medium transition cursor-pointer">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            <span>CSV ထုတ်ယူရန်</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50/90 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                                <th class="py-3.5 px-4">ဝန်ထမ်း (စက် PIN)</th>
+                                <th class="py-3.5 px-4">အလုပ်တာဝန်</th>
+                                <th class="py-3.5 px-4">စုစုပေါင်း ရုံးတက်ရက်</th>
+                                <th class="py-3.5 px-4">အချိန်မှန်ရက်</th>
+                                <th class="py-3.5 px-4">နောက်ကျ</th>
+                                <th class="py-3.5 px-4">ပျက်ကွက်</th>
+                                <th class="py-3.5 px-4">စုစုပေါင်း အလုပ်ချိန်</th>
+                                <th class="py-3.5 px-4 text-right">နှစ်စဉ် ရုံးတက်နှုန်း</th>
+                            </tr>
+                        </thead>
+                        <tbody id="yearly-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <script>
+        const API_BASE = '/api';
+        let currentPeriod = 'daily';
+        let jobRoles = [];
+        let employees = [];
+        let liveLogs = [];
+
+        function getInitials(name) {
+            return (name || 'ဝထ').trim().slice(0, 2);
+        }
+
+        async function apiRequest(path, options = {}) {
+            const response = await fetch(`${API_BASE}${path}`, {
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...(options.headers || {})
+                },
+                ...options
+            });
+
+            if (!response.ok) {
+                let errorMsg = `HTTP ${response.status}`;
+                try {
+                    const errBody = await response.json();
+                    errorMsg = errBody.message || errBody.error || errorMsg;
+                } catch (_) {
+                    const text = await response.text();
+                    if (text) errorMsg = text;
+                }
+                throw new Error(errorMsg);
+            }
+
+            if (response.status === 204) return null;
+            const ct = response.headers.get('content-type') || '';
+            return ct.includes('application/json') ? response.json() : null;
+        }
+
+        async function fetchRolesAndEmployees() {
+            const [rolesRes, empsRes] = await Promise.all([
+                apiRequest('/roles'),
+                apiRequest('/employees')
+            ]);
+
+            jobRoles = Array.isArray(rolesRes)
+                ? rolesRes.map((r, idx) => ({
+                    id: r.id ?? idx + 1,
+                    name: r.roleName || r.name || '',
+                    code: r.roleCode || r.code || ''
+                }))
+                : [];
+
+            employees = Array.isArray(empsRes)
+                ? empsRes.map(e => ({
+                    id: String(e.empId ?? e.id ?? ''),
+                    name: e.fullName || e.name || '',
+                    role: e.jobRoleName || e.jobRole || e.role || '',
+                    checkIn: e.checkIn || null,
+                    checkOut: e.checkOut || null,
+                    duration: e.duration || '--',
+                    status: e.status || 'ABSENT',
+                    monthPresent: e.monthPresent ?? 0,
+                    monthOnTime: e.monthOnTime ?? 0,
+                    monthLate: e.monthLate ?? 0,
+                    monthAbsent: e.monthAbsent ?? 0,
+                    avgIn: e.avgIn || '--:--',
+                    avgOut: e.avgOut || '--:--',
+                    yearPresent: e.yearPresent ?? 0,
+                    yearOnTime: e.yearOnTime ?? 0,
+                    yearLate: e.yearLate ?? 0,
+                    yearAbsent: e.yearAbsent ?? 0
+                }))
+                : [];
+
+            populateRoleDropdowns();
+        }
+
+        async function fetchLiveLogs() {
+            try {
+                const logsRes = await apiRequest('/attendance/live');
+                liveLogs = Array.isArray(logsRes) ? logsRes : [];
+            } catch (_) {
+                liveLogs = [];
+            }
+        }
+
+        async function syncFromBackend() {
+            const icon = document.getElementById('sync-icon');
+            icon.classList.add('animate-spin');
+            try {
+                await Promise.all([fetchRolesAndEmployees(), fetchLiveLogs()]);
+                refreshView();
+                showToast('Spring Boot နှင့် ချိတ်ဆက်ပြီးပါပြီ', 'Database မှ နောက်ဆုံးရ ဒေတာများကို ပြန်လည်ဆွဲယူပြီးပါပြီ။');
+            } catch (err) {
+                showToast('Spring Boot API ချိတ်ဆက်မှု မအောင်မြင်ပါ', err.message, 'warn');
+            } finally {
+                setTimeout(() => icon.classList.remove('animate-spin'), 350);
+            }
+        }
+
+        function populateRoleDropdowns() {
+            ['daily-role-filter', 'monthly-role-filter', 'yearly-role-filter'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                const prev = el.value || 'ALL';
+                el.innerHTML = '<option value="ALL">အလုပ်တာဝန်: အားလုံး</option>';
+                jobRoles.forEach(r => {
+                    const opt = document.createElement('option');
+                    opt.value = r.name;
+                    opt.textContent = r.name;
+                    el.appendChild(opt);
+                });
+                el.value = jobRoles.some(r => r.name === prev) ? prev : 'ALL';
+            });
+        }
+
+        function switchPeriod(period) {
+            currentPeriod = period;
+            ['daily', 'monthly', 'yearly'].forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                const sel = document.getElementById(`selector-${t}`);
+                const view = document.getElementById(`view-${t}`);
+
+                if (t === period) {
+                    btn.className = 'flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-indigo-600 text-white shadow-2xs';
+                    if (sel) { sel.classList.remove('hidden'); sel.classList.add('flex'); }
+                    view.classList.remove('hidden');
+                    if (t === 'daily') view.classList.add('grid');
+                    else view.classList.add('flex');
+                } else {
+                    btn.className = 'flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-600 hover:text-slate-900 hover:bg-white/60';
+                    if (sel) { sel.classList.add('hidden'); sel.classList.remove('flex'); }
+                    view.classList.add('hidden');
+                    view.classList.remove('grid', 'flex');
+                }
+            });
+            refreshView();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function setKPI(num, title, val, sub, colorClass) {
+            document.getElementById(`kpi-${num}-title`).textContent = title;
+            const valEl = document.getElementById(`kpi-${num}-val`);
+            valEl.textContent = val;
+            valEl.className = `text-2xl sm:text-3xl font-bold font-mono ${colorClass}`;
+            document.getElementById(`kpi-${num}-sub`).textContent = sub;
+        }
+
+        function refreshView() {
+            if (currentPeriod === 'daily') loadDailyData();
+            else if (currentPeriod === 'monthly') loadMonthlyData();
+            else if (currentPeriod === 'yearly') loadYearlyData();
+        }
+
+        function getStatusBadge(status) {
+            if (status === 'ON_TIME') return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>အချိန်မှန်</span>`;
+            if (status === 'LATE') return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>နောက်ကျ</span>`;
+            if (status === 'CHECKED_OUT') return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200"><span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>ရုံးဆင်းပြီး</span>`;
+            return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>ပျက်ကွက်</span>`;
+        }
+
+        async function loadDailyData() {
+            const dateVal = document.getElementById('daily-date-picker').value;
+            try {
+                const res = await apiRequest(`/attendance/daily?date=${encodeURIComponent(dateVal)}`);
+                if (Array.isArray(res)) {
+                    employees = res.map(e => ({
+                        id: String(e.empId ?? e.id ?? ''),
+                        name: e.fullName || e.name || '',
+                        role: e.jobRoleName || e.jobRole || e.role || '',
+                        checkIn: e.checkIn || null,
+                        checkOut: e.checkOut || null,
+                        duration: e.duration || '--',
+                        status: e.status || 'ABSENT',
+                        monthPresent: e.monthPresent ?? 0,
+                        monthOnTime: e.monthOnTime ?? 0,
+                        monthLate: e.monthLate ?? 0,
+                        monthAbsent: e.monthAbsent ?? 0,
+                        avgIn: e.avgIn || '--:--',
+                        avgOut: e.avgOut || '--:--',
+                        yearPresent: e.yearPresent ?? 0,
+                        yearOnTime: e.yearOnTime ?? 0,
+                        yearLate: e.yearLate ?? 0,
+                        yearAbsent: e.yearAbsent ?? 0
+                    }));
+                }
+            } catch (_) {}
+
+            const present = employees.filter(e => e.checkIn).length;
+            const late = employees.filter(e => e.status === 'LATE').length;
+            const absent = employees.filter(e => !e.checkIn).length;
+
+            setKPI(1, 'စုစုပေါင်း ဝန်ထမ်း', employees.length, `${jobRoles.length} အလုပ်တာဝန်`, 'text-slate-800');
+            setKPI(2, 'ရုံးတက်ပြီး', present, 'စက်မှတ်တမ်းရှိသူ', 'text-emerald-600');
+            setKPI(3, 'နောက်ကျသူ', late, '09:00 AM နောက်ပိုင်း', 'text-amber-600');
+            setKPI(4, 'ပျက်ကွက်သူ', absent, 'မတက်ရောက်သူ', 'text-rose-600');
+
+            renderLiveFeed();
+            renderDailyTable();
+        }
+
+        function renderLiveFeed() {
+            const container = document.getElementById('live-feed-list');
+            container.innerHTML = '';
+            if (liveLogs.length === 0) {
+                container.innerHTML = '<div class="py-8 text-center text-xs text-slate-400">လက်ဗွေမှတ်တမ်း မရှိသေးပါ</div>';
+                return;
+            }
+            liveLogs.forEach(log => {
+                const isIn = log.punchType === 'CHECK_IN';
+                const badge = isIn
+                    ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">ရုံးတက်</span>`
+                    : `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">ရုံးဆင်း</span>`;
+                const div = document.createElement('div');
+                div.className = 'pt-2.5 first:pt-0 flex items-start gap-3 p-2';
+                div.innerHTML = `
+                    <div class="w-9 h-9 rounded-full bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0">${getInitials(log.fullName || log.name)}</div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-2">
+                            <p class="text-xs font-bold text-slate-800 truncate">${log.fullName || log.name}</p>
+                            ${badge}
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] text-slate-500 mt-1">
+                            <span class="font-mono font-bold text-slate-700">PIN: ${log.empId} • ${log.jobRoleName || log.role || ''}</span>
+                            <span class="font-mono font-bold text-slate-700">${log.time || log.punchTime || ''}</span>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function renderDailyTable() {
+            const tbody = document.getElementById('daily-tbody');
+            const q = document.getElementById('daily-search-input').value.toLowerCase().trim();
+            const role = document.getElementById('daily-role-filter').value;
+            const status = document.getElementById('daily-status-filter').value;
+            tbody.innerHTML = '';
+
+            employees.filter(e => {
+                if (role !== 'ALL' && e.role !== role) return false;
+                if (status !== 'ALL' && e.status !== status) return false;
+                if (q && !e.name.toLowerCase().includes(q) && !e.id.toLowerCase().includes(q)) return false;
+                return true;
+            }).forEach(emp => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50/90 transition';
+                tr.innerHTML = `
+                    <td class="py-3.5 px-4 whitespace-nowrap">
+                        <div class="font-bold text-slate-800 text-sm">${emp.name}</div>
+                        <div class="font-mono text-[11px] font-bold text-slate-500">PIN: ${emp.id}</div>
+                    </td>
+                    <td class="py-3.5 px-4 whitespace-nowrap">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">${emp.role}</span>
+                    </td>
+                    <td class="py-3.5 px-4 whitespace-nowrap font-mono text-xs font-semibold text-slate-800">${emp.checkIn || '--:--'}</td>
+                    <td class="py-3.5 px-4 whitespace-nowrap font-mono text-xs font-semibold text-slate-800">${emp.checkOut || '--:--'}</td>
+                    <td class="py-3.5 px-4 whitespace-nowrap font-mono text-xs text-slate-600">${emp.duration}</td>
+                    <td class="py-3.5 px-4 whitespace-nowrap text-right">${getStatusBadge(emp.status)}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function loadMonthlyData() {
+            const monthVal = document.getElementById('month-picker').value;
+            try {
+                const res = await apiRequest(`/attendance/monthly?month=${encodeURIComponent(monthVal)}`);
+                if (Array.isArray(res)) {
+                    employees = res.map(e => ({
+                        id: String(e.empId ?? e.id ?? ''),
+                        name: e.fullName || e.name || '',
+                        role: e.jobRoleName || e.jobRole || e.role || '',
+                        monthPresent: e.presentDays ?? e.monthPresent ?? 0,
+                        monthOnTime: e.onTimeDays ?? e.monthOnTime ?? 0,
+                        monthLate: e.lateDays ?? e.monthLate ?? 0,
+                        monthAbsent: e.absentDays ?? e.monthAbsent ?? 0,
+                        avgIn: e.avgIn || '--:--',
+                        avgOut: e.avgOut || '--:--'
+                    }));
+                }
+            } catch (_) {}
+
+            setKPI(1, 'စာရင်းရှိ ဝန်ထမ်း', employees.length, monthVal || 'လစဉ်', 'text-slate-800');
+            setKPI(2, 'စုစုပေါင်း ရုံးတက်ရက်', employees.reduce((s, e) => s + (e.monthPresent || 0), 0), 'ဝန်ထမ်းအားလုံး', 'text-emerald-600');
+            setKPI(3, 'နောက်ကျကြိမ်ရေ', employees.reduce((s, e) => s + (e.monthLate || 0), 0), 'တစ်လတာ စုစုပေါင်း', 'text-amber-600');
+            setKPI(4, 'ပျက်ကွက်ရက်', employees.reduce((s, e) => s + (e.monthAbsent || 0), 0), 'တစ်လတာ စုစုပေါင်း', 'text-rose-600');
+            renderMonthlyTable();
+        }
+
+        function renderMonthlyTable() {
+            const tbody = document.getElementById('monthly-tbody');
+            const q = document.getElementById('monthly-search-input').value.toLowerCase().trim();
+            const role = document.getElementById('monthly-role-filter').value;
+            tbody.innerHTML = '';
+
+            employees.filter(e => {
+                if (role !== 'ALL' && e.role !== role) return false;
+                if (q && !e.name.toLowerCase().includes(q) && !e.id.toLowerCase().includes(q)) return false;
+                return true;
+            }).forEach(emp => {
+                const totalDays = Math.max(1, (emp.monthPresent || 0) + (emp.monthAbsent || 0));
+                const rate = Math.round(((emp.monthPresent || 0) / totalDays) * 100);
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50/90 transition';
+                tr.innerHTML = `
+                    <td class="py-3.5 px-4 whitespace-nowrap">
+                        <div class="font-bold text-slate-800 text-sm">${emp.name}</div>
+                        <div class="font-mono text-[11px] font-bold text-slate-500">PIN: ${emp.id}</div>
+                    </td>
+                    <td class="py-3.5 px-4 whitespace-nowrap">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">${emp.role}</span>
+                    </td>
+                    <td class="py-3.5 px-4 whitespace-nowrap font-mono text-xs font-bold text-slate-800">${emp.monthPresent} ရက်</td>
+                    <td class="py-3.5 px-4 whitespace-nowrap font-mono text-xs font-semibold text-emerald-600">${emp.monthOnTime} ရက်</td>
+                    <td class="py-3.5 px-4 whitespace-nowrap font-mono text-xs font-semibold text-amber-600">${emp.monthLate} ရက်</td>
+                    <td class="py-3.5 px-4 whitespace-nowrap font-mono text-xs font-semibold text-rose-600">${emp.monthAbsent} ရက်</td>
+                    <td class="py-3.5 px-4 whitespace-nowrap font-mono text-xs text-slate-600">${emp.avgIn} - ${emp.avgOut}</td>
+                    <td class="py-3.5 px-4 whitespace-nowrap text-right font-mono text-xs font-bold text-indigo-700">${rate}%</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function loadYearlyData() {
+            const yearVal = document.getElementById('year-picker').value;
+            try {
+                const res = await apiRequest(`/attendance/yearly?year=${encodeURIComponent(yearVal)}`);
+                if (Array.isArray(res)) {
+                    employees = res.map(e => ({
+                        id: String(e.empId ?? e.id ?? ''),
+                        name: e.fullName || e.name || '',
+                        role: e.jobRoleName || e.jobRole || e.role || '',
+                        yearPresent: e.presentDays ?? e.yearPresent ?? 0,
+                        yearOnTime: e.onTimeDays ?? e.yearOnTime ?? 0,
+                        yearLate: e.lateDays ?? e.yearLate ?? 0,
+                        yearAbsent: e.absentDays ?? e.yearAbsent ?? 0
+                    }));
+                }
+            } catch (_) {}
+
+            setKPI(1, 'စာရင်းရှိ ဝန်ထမ်း', employees.length, `${yearVal} ခုနှစ်`, 'text-slate-800');
+            setKPI(2, 'စုစုပေါင်း ရုံးတက်ရက်', employees.reduce((s, e) => s + (e.yearPresent || 0), 0), 'တစ်နှစ်တာ စုစုပေါင်း', 'text-emerald-600');
+            setKPI(3, 'နောက်ကျကြိမ်ရေ', employees.reduce((s, e) => s + (e.yearLate || 0), 0), 'တစ်နှစ်တာ စုစုပေါင်း', 'text-amber-600');
+            setKPI(4, 'ပျက်ကွက်ရက်', employees.reduce((s, e) => s + (e.yearAbsent || 0), 0), 'တစ်နှစ်တာ စုစုပေါင်း', 'text-rose-600');
+            renderYearlyTable();
+        }
+
+        function renderYearlyTable() {
+            const tbody = document.getElementById('yearly-tbody');
+            const q = document.getElementById('yearly-search-input').value.toLowerCase().trim();
+            const role = document.getElementById('yearly-role-filter').value;
+            tbody.innerHTML = '';
+
+            employees.filter(e => {
+                if (role !== 'ALL' && e.role !== role) return false;
+                if (q && !e.name.toLowerCase().includes(q) && !e.id.toLowerCase().includes(q)) return false;
+                return true;
+            }).forEach(emp => {
+                const totalDays = Math.max(1, (emp.yearPresent || 0) + (emp.yearAbsent || 0));
+                const rate = (((emp.yearPresent || 0) / totalDays) * 100).toFixed(1);
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50/90 transition';
+                tr.innerHTML = `
+                    <td class="py-3.5 px-4 whitespace-nowrap">
+                        <div class="font-bold text-slate-800 text-sm">${emp.name}</div>
+                        <div class="font-mono text-[11px] font-bold text-slate-500">PIN: ${emp.id}</div>
+                    </td>
+                    <td class="py-3.5 px-4 whitespace-nowrap">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">${emp.role}</span>
+                    </td>
+                    <td class="py-3.5 px-4 whitespace-nowrap font-mono text-xs font-bold text-slate-800">${emp.yearPresent} ရက်</td>
+                    <td class="py-3.5 px-4 whitespace-nowrap font-mono text-xs font-semibold text-emerald-600">${emp.yearOnTime} ရက်</td>
+                    <td class="py-3.5 px-4 whitespace-nowrap font-mono text-xs font-semibold text-amber-600">${emp.yearLate} ရက်</td>
+                    <td class="py-3.5 px-4 whitespace-nowrap font-mono text-xs font-semibold text-rose-600">${emp.yearAbsent} ရက်</td>
+                    <td class="py-3.5 px-4 whitespace-nowrap font-mono text-xs font-semibold text-slate-700">${((emp.yearPresent || 0) * 8).toLocaleString()} hrs</td>
+                    <td class="py-3.5 px-4 whitespace-nowrap text-right font-mono text-xs font-bold text-emerald-700">${rate}%</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function downloadCSV(filename, headers, rows) {
+            const csv = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('CSV ထုတ်ယူပြီးပါပြီ', `${filename} ကို ဒေါင်းလုဒ်ဆွဲပြီးပါပြီ။`);
+        }
+
+        function exportDailyCSV() {
+            const d = document.getElementById('daily-date-picker').value || 'today';
+            downloadCSV(`Daily_Attendance_${d}.csv`,
+                ['PIN', 'Name', 'Job Role', 'Check-In', 'Check-Out', 'Duration', 'Status'],
+                employees.map(e => [e.id, `"${e.name}"`, `"${e.role}"`, e.checkIn || '--', e.checkOut || '--', `"${e.duration}"`, e.status])
+            );
+        }
+
+        function exportMonthlyCSV() {
+            const m = document.getElementById('month-picker').value || 'monthly';
+            downloadCSV(`Monthly_Attendance_${m}.csv`,
+                ['PIN', 'Name', 'Job Role', 'Present', 'On-Time', 'Late', 'Absent'],
+                employees.map(e => [e.id, `"${e.name}"`, `"${e.role}"`, e.monthPresent, e.monthOnTime, e.monthLate, e.monthAbsent])
+            );
+        }
+
+        function exportYearlyCSV() {
+            const y = document.getElementById('year-picker').value || 'yearly';
+            downloadCSV(`Yearly_Attendance_${y}.csv`,
+                ['PIN', 'Name', 'Job Role', 'Present', 'On-Time', 'Late', 'Absent'],
+                employees.map(e => [e.id, `"${e.name}"`, `"${e.role}"`, e.yearPresent, e.yearOnTime, e.yearLate, e.yearAbsent])
+            );
+        }
+
+        function showToast(title, message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const borderClass = type === 'warn' ? 'border-amber-500' : 'border-indigo-600';
+            const iconWrapClass = type === 'warn' ? 'bg-amber-50 text-amber-600' : 'bg-indigo-50 text-indigo-600';
+            const iconName = type === 'warn' ? 'alert-circle' : 'info';
+
+            toast.className = `pointer-events-auto bg-white border-l-4 ${borderClass} rounded-xl shadow-lg p-3.5 flex items-start gap-3 animate-slide-in`;
+            toast.innerHTML = `
+                <div class="w-8 h-8 rounded-lg ${iconWrapClass} flex items-center justify-center shrink-0">
+                    <i data-lucide="${iconName}" class="w-4 h-4"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-xs font-bold text-slate-800">${title}</p>
+                    <p class="text-[11px] text-slate-600 mt-0.5 break-words">${message}</p>
+                </div>
+            `;
+            container.appendChild(toast);
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+            setTimeout(() => toast.remove(), 3500);
+        }
+
+        function updateClock() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+            const dateStr = now.toLocaleDateString('en-CA');
+            document.getElementById('live-clock').textContent = timeStr;
+            document.getElementById('live-date').textContent = dateStr;
+            document.getElementById('live-clock-mobile').textContent = timeStr;
+            document.getElementById('live-date-mobile').textContent = dateStr;
+        }
+
+        window.onload = async function () {
+            const today = new Date().toISOString().slice(0, 10);
+            document.getElementById('daily-date-picker').value = today;
+            document.getElementById('month-picker').value = today.slice(0, 7);
+
+            updateClock();
+            setInterval(updateClock, 1000);
+
+            try {
+                await Promise.all([fetchRolesAndEmployees(), fetchLiveLogs()]);
+            } catch (err) {
+                showToast('Spring Boot API နှင့် ချိတ်ဆက်ရန် စောင့်ဆိုင်းနေသည်', err.message, 'warn');
+            }
+
+            await loadDailyData();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        };
+    </script>
+</body>
+</html>
