@@ -103,59 +103,8 @@
                 </button>
             </div>
 
-            <form onsubmit="submitEmployee(event)" class="p-5 space-y-4">
-                <div>
-                    <label for="emp-pin" class="block text-xs font-bold text-slate-700 mb-1.5">
-                        လက်ဗွေစက် ID / PIN <span class="text-rose-500">*</span>
-                    </label>
-                    <input type="text" id="emp-pin" required placeholder="ဥပမာ - 1001"
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-mono font-bold text-slate-900 focus:border-indigo-500 focus:outline-none disabled:bg-slate-100 disabled:text-slate-500">
-                </div>
-
-                <div>
-                    <label for="emp-name" class="block text-xs font-bold text-slate-700 mb-1.5">
-                        ဝန်ထမ်း အမည် <span class="text-rose-500">*</span>
-                    </label>
-                    <input type="text" id="emp-name" required placeholder="ဥပမာ - မောင်ကျော်ဇင်"
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 focus:border-indigo-500 focus:outline-none">
-                </div>
-
-                <div>
-                    <label for="emp-role" class="block text-xs font-bold text-slate-700 mb-1.5">
-                        အလုပ်တာဝန် <span class="text-rose-500">*</span>
-                    </label>
-                    <select id="emp-role" required
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-900 focus:border-indigo-500 focus:outline-none">
-                    </select>
-                </div>
-
-                <!-- ဖုန်း IP Address -->
-                <div>
-                    <label for="emp-ip" class="block text-xs font-bold text-slate-700 mb-1.5">
-                        ဖုန်း IP Address <span class="text-rose-500">*</span>
-                    </label>
-                    <input type="text" id="emp-ip" required placeholder="ဥပမာ - 192.168.1.109"
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-mono text-slate-900 focus:border-indigo-500 focus:outline-none">
-                </div>
-
-                <!-- အခြေအနေ (Status) -->
-                <div>
-                    <label for="emp-status" class="block text-xs font-bold text-slate-700 mb-1.5">
-                        အခြေအနေ (Status) <span class="text-rose-500">*</span>
-                    </label>
-                    <select id="emp-status" required
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-900 focus:border-indigo-500 focus:outline-none">
-                        <option value="ACTIVE">ACTIVE</option>
-                        <option value="INACTIVE">INACTIVE</option>
-                    </select>
-                </div>
-
-                <button id="submit-btn" type="submit"
-                    class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition cursor-pointer">
-                    <i data-lucide="user-plus" class="w-4 h-4"></i>
-                    <span>ဝန်ထမ်း မှတ်တမ်း သိမ်းဆည်းမည်</span>
-                </button>
-            </form>
+            <!-- employee create form -->
+            <div th:replace="~{employee/employeeform :: employeecreateform}"></div>
         </div>
 
         <!-- Right Table (8 Cols): Employee Table -->
@@ -182,13 +131,23 @@
                             <th class="py-3 px-4">စဉ်</th>
                             <th class="py-3 px-4">စက် ID / PIN</th>
                             <th class="py-3 px-4">ဝန်ထမ်း အမည်</th>
-                            <th class="py-3 px-4">အလုပ်တာဝန်</th>
-                            <th class="py-3 px-4">ဖုန်း IP</th>
+                            <th class="py-3 px-4">အလုပ်တာဝန်/ရာထူး</th>                         
                             <th class="py-3 px-4">အခြေအနေ</th>
                             <th class="py-3 px-4 text-right">လုပ်ဆောင်ချက်</th>
                         </tr>
                     </thead>
                     <tbody id="emp-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+                    		<tr class="hover:bg-slate-50 transition-colors cursor-pointer" th:each="employee,status : ${employees}">
+                    				<td class="py-3.5 px-5 font-medium text-slate-900" th:text="${status.count}">
+                    				<td class="py-3.5 px-5 font-medium text-slate-900" th:text="${employee.pin}">
+                    				<td class="py-3.5 px-5 font-medium text-slate-900" th:text="${employee.name}">
+                    				<td class="py-3.5 px-5 font-medium text-slate-900" th:text="${employee.work.work}">
+                    				<td class="py-3.5 px-5 font-medium text-slate-900" th:text="${employee.status}">
+                    				<td class="py-3.5 px-5 font-medium text-slate-900"></td>                    
+                    		</tr>
+                    		<tr th:if="${#lists.isEmpty(employees)}">
+            					<td colspan="6">Employee မရှိသေးပါ။</td>
+       						 </tr>
                 </table>
             </div>
         </div>

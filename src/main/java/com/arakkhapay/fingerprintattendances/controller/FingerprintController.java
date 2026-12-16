@@ -21,12 +21,7 @@ public class FingerprintController {
     public String dashboard(Model model) {
 		model.addAttribute("dto", new WorkDto());
         return "dashboard";
-    }
-
-    @GetMapping("/employee")
-    public String employeePage() {
-        return "employee/employeelist";
-    }
+    }  
 
     @GetMapping("/work")
     public String workPage(Model model) {

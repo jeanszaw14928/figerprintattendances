@@ -74,4 +74,9 @@ public class EmployeeService {
 		EmployeeModel employee = findById(id);
 		employeeRepo.delete(employee);
 	}
+	
+	// worklist
+	public List<WorkModel> worklist(){
+		return workRepo.findAll();
+	}
 }

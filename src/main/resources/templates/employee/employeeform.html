@@ -1,54 +1,54 @@
-<!DOCTYPE html>
-<html lang="my" xmlns:th="http://www.thymeleaf.org">
-<body>
+<form th:action="${isEdit} ?
+@{/employee/edit/{id}(id=${dto.id})} : 
+@{/employee/create}" th:object="${dto}" method="post" class="p-5 space-y-4" th:fragment="employeecreateform">
+                <div>
+                    <label for="emp-pin" class="block text-xs font-bold text-slate-700 mb-1.5">
+                        လက်ဗွေစက် ID / PIN <span class="text-rose-500">*</span>
+                    </label>
+                    <input th:field="*{pin}" type="text" id="emp-pin" required placeholder="ဥပမာ - 1001"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-mono font-bold text-slate-900 focus:border-indigo-500 focus:outline-none disabled:bg-slate-100 disabled:text-slate-500">
+                </div>
 
-  <div th:fragment="employeeCreateForm" class="modal fade" id="employeeModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content border-0 shadow rounded-4">
+                <div>
+                    <label for="emp-name" class="block text-xs font-bold text-slate-700 mb-1.5">
+                        ဝန်ထမ်း အမည် <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="text" th:field="*{name}" id="emp-name" required placeholder="ဥပမာ - မောင်ကျော်ဇင်"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 focus:border-indigo-500 focus:outline-none">
+                </div>
 
-        <div class="modal-header border-bottom-0 pb-0">
-          <h5 class="modal-title fw-bold">ဝန်ထမ်း အသစ်ထည့်ရန်</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
+                <div>
+                    <label for="emp-role" class="block text-xs font-bold text-slate-700 mb-1.5">
+                        အလုပ်တာဝန် <span class="text-rose-500">*</span>
+                    </label>
+                    <select id="emp-role" th:field="*{workId}" required
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-900 focus:border-indigo-500 focus:outline-none">
+                        <option value="">Choose Work and Rankname</option>
+                        <option th:each="work : ${works}" th:value="${work.id}" th:text="${work.work}"></option>
+                    </select>
+                </div>
 
-        <form th:action="@{/employees/save}" method="post">
-          <div class="modal-body">
-            <div class="mb-3">
-              <label class="form-label fw-semibold small">ဝန်ထမ်းအမည် (Full Name)</label>
-              <input type="text" name="fullName" class="form-control rounded-3" required />
-            </div>
+                <!-- အခြေအနေ (Status) -->
+                <div>
+                    <label for="emp-status" class="block text-xs font-bold text-slate-700 mb-1.5">
+                        အခြေအနေ (Status) <span class="text-rose-500">*</span>
+                    </label>
+                    <select th:field="*{status}"
+        id="emp-status"
+        required>
 
-            <div class="mb-3">
-              <label class="form-label fw-semibold small">အလုပ်တာဝန် (Rank Name)</label>
-              <select name="jobRoleId" class="form-select rounded-3" required>
-                <option value="">-- ရာထူး ရွေးချယ်ပါ --</option>
-                <option th:each="w : ${works}" th:value="${w.id}" th:text="${w.rankname}"></option>
-              </select>
-            </div>
+    <option th:each="status : ${T(com.arakkhapay.fingerprintattendances.fingerprintenum.EmployeeStatus).values()}"
+            th:value="${status}"
+            th:text="${status}">
+    </option>
 
-            <div class="mb-3">
-              <label class="form-label fw-semibold small">ဖုန်း IP Address (Static IP)</label>
-              <input type="text" name="deviceIp" class="form-control font-monospace rounded-3" required />
-            </div>
+</select>
+                </div>
 
-            <div class="mb-2">
-              <label class="form-label fw-semibold small">အခြေအနေ (Status)</label>
-              <select name="status" class="form-select rounded-3">
-                <option value="ACTIVE">ACTIVE</option>
-                <option value="INACTIVE">INACTIVE</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="modal-footer border-top-0 pt-0">
-            <button type="button" class="btn btn-light rounded-3" data-bs-dismiss="modal">မလုပ်တော့ပါ</button>
-            <button type="submit" class="btn btn-primary rounded-3 px-4">သိမ်းဆည်းမည်</button>
-          </div>
-        </form>
-
-      </div>
-    </div>
-  </div>
-
-</body>
-</html>
+                <button id="submit-btn" type="submit"
+                	th:text="${isEdit} ? 'ဝန်ထမ်းပြုပြင်ရန်' : 'ဝန်ထမ်း သိမ်းဆည်းရန်' "
+                    class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition cursor-pointer">
+                    <i data-lucide="user-plus" class="w-4 h-4"></i>
+                </button>
+                
+            </form>
