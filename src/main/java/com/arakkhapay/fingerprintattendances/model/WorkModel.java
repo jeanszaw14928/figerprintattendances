@@ -1,7 +1,5 @@
 package com.arakkhapay.fingerprintattendances.model;
 
-
-
 import com.arakkhapay.fingerprintattendances.fingerprintenum.WorkEnum;
 
 import jakarta.persistence.Entity;
