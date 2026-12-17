@@ -73,7 +73,7 @@ public class EmployeeController {
 		model.addAttribute("formTitle", "Employee ပြုပြင်ရန်");
 		model.addAttribute("buttonText", "ပြုပြင်ရန် နှိပ်ပါ");
 		model.addAttribute("isEdit", true);
-		return "employee/employeeform";
+		return "employee/employeelist";
 	}
 	
 	// employee update
