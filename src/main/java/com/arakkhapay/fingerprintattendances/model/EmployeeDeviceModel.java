@@ -50,6 +50,10 @@ public class EmployeeDeviceModel {
 	// Device ခွင့်ပြုထားခြင်း ရှိ/မရှိ
 	private boolean active = true;
 	
+	// Secure Token ရဲ့ hash ကိုသာ သိမ်းမယ်
+	@Column(nullable = false, unique= true, length=255)
+	private String deviceTokenHash;
+	
 	@PrePersist
 	public void onCreate() {
 		registeredAt = LocalDateTime.now();

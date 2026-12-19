@@ -1,9 +1,20 @@
 package com.arakkhapay.fingerprintattendances.repository;
 
+import java.util.Optional;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.arakkhapay.fingerprintattendances.model.EmployeeDeviceModel;
 
 public interface EmployeeDeviceRepository extends JpaRepository<EmployeeDeviceModel, Long> {
 
+		// Device Id နဲ့  Device ကိုရှာရန်
+		Optional<EmployeeDeviceModel> findByDeviceId(String deviceId);
+		// Employee Id နဲ့  Device ကိုရှာရန်
+		Optional<EmployeeDeviceModel> findByEmployee_Id(Long employeeId);
+		//Employee မှာ Device Register လုပ်ပြီးသားလား စစ်ရန်
+		boolean existsByEmployee_Id(Long employeeId);
+		
+		// Active ဖြစ်တဲ့ Device ကိုသာရှာရန်
+		Optional<EmployeeDeviceModel> findByDeviceIdAndActiveTrue(String deviceId);
 }
