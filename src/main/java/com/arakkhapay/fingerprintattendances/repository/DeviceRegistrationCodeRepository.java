@@ -10,4 +10,7 @@ public interface DeviceRegistrationCodeRepository extends JpaRepository<DeviceRe
 
 	// Hash ဖြင့် Registration code ရှာရန်
 	Optional<DeviceRegistrationCodeModel> findByCodeHash(String codeHash);
+	
+	// Employee တစ်ယောက် အတွက် အသုံးမပြုရသေးတဲ့ code ရှိ/မရှိ
+	boolean existsByEmployee_IdAndUsedFalse(Long employeeId);
 }
