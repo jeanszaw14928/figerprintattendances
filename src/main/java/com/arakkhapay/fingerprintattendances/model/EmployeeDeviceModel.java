@@ -41,6 +41,10 @@ public class EmployeeDeviceModel {
 	// Device က Request ပို့လာတဲ့ Ip
 	private String ipAddress;
 	
+	// Phone field
+	@Column(length = 100)
+	private String deviceModel;
+	
 	// Register လုပ်တဲ့ အချိန်
 	private LocalDateTime registeredAt;
 	

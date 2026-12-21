@@ -9,7 +9,7 @@ import com.arakkhapay.fingerprintattendances.model.EmployeeDeviceModel;
 public interface EmployeeDeviceRepository extends JpaRepository<EmployeeDeviceModel, Long> {
 
 	// Device Id နဲ့ Device ကိုရှာရန်
-	Optional<EmployeeDeviceModel> findByEmployeeId(String deviceId);
+	Optional<EmployeeDeviceModel> findByDeviceId(String deviceId);
 	
 	// Employee ID နဲ့ Device ကို ရှာရန်
 	Optional<EmployeeDeviceModel> findByEmployee_Id(Long employeeId);
