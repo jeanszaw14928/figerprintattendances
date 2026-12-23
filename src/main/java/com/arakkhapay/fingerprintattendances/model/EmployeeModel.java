@@ -45,8 +45,8 @@ public class EmployeeModel {
 	private LocalDateTime createdAt;
 	
 	// secure token ရဲ့ hashကိုသာ သိမ်းမယ်
-	@Column(nullable = false, unique=true, length =255)
-	private String deviceTokenHash;
+	// @Column(nullable = false, unique=true, length =255)
+	// private String deviceTokenHash;
 	
 	@PrePersist
 	public void onCreate() {

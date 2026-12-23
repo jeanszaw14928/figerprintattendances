@@ -6,7 +6,6 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 
 import com.arakkhapay.fingerprintattendances.dto.EmployeeDeviceDto;
-import com.arakkhapay.fingerprintattendances.fingerprintenum.DeviceEnum;
 import com.arakkhapay.fingerprintattendances.model.EmployeeDeviceModel;
 import com.arakkhapay.fingerprintattendances.model.EmployeeModel;
 import com.arakkhapay.fingerprintattendances.repository.EmployeeDeviceRepository;
@@ -42,7 +41,7 @@ public class EmployeeDeviceService {
 		device.setDeviceId(deviceId);
 		device.setIpAddress(dto.getIpAddress());
 		device.setDeviceModel(dto.getDeviceModel());
-		device.setActive(dto.getActive() == DeviceEnum.ACTIVE);
+		device.setActive(dto.isActive());
 		return employeedevicerepo.save(device);
 	}
 }
