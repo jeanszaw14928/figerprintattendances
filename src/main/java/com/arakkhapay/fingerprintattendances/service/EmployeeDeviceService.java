@@ -1,5 +1,6 @@
 package com.arakkhapay.fingerprintattendances.service;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -21,6 +22,11 @@ public class EmployeeDeviceService {
 	private final EmployeeDeviceRepository employeedevicerepo;
 	// Employee
 	private final EmployeeRepository employeerepo;
+	
+	// Device List
+	public List<EmployeeDeviceModel> findAllDeviceRegister(){
+		return employeedevicerepo.findAll();
+	}
 	
 	// Device Register
 	@Transactional

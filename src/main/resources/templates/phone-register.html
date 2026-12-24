@@ -212,7 +212,16 @@
                                 <th class="py-3 px-4 text-right">လုပ်ဆောင်ချက်</th>
                             </tr>
                         </thead>
-                        <tbody id="device-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+                        <tbody id="device-tbody" class="divide-y divide-slate-100 text-sm">
+                        		<tr class="hover:bg-slate-50 transition-colors cursor-pointer" th:each="employeedevice,status : ${deviceregisters}">
+                        			<td class="py-3.5 px-5 font-medium text-slate-900" th:text="${status.count}"></td>
+                        			<td class="py-3.5 px-5 font-medium text-slate-900" th:text="${employeedevice.employee.pin}"></td>
+                        			<td class="py-3.5 px-5 font-medium text-slate-900" th:text="${employeedevice.employee.name}"></td>
+                        			<td class="py-3.5 px-5 font-medium text-slate-900" th:text="${employeedevice.ipAddress}"></td>
+                        			<td class="py-3.5 px-5 font-medium text-slate-900" th:text="${employeedevice.deviceModel}"></td>
+                        			<td class="py-3.5 px-5 font-medium text-slate-900" th:text="${employeedevice.active}"></td>
+                        		</tr>
+                        </tbody>
                     </table>
                 </div>
             </div>
@@ -222,221 +231,8 @@
     <!-- Toast -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-    <script>
-        const API_BASE = '/api';
-        let devices = [];
-        let editingId = null;
-
-        async function apiRequest(path, options = {}) {
-            const res = await fetch(`${API_BASE}${path}`, {
-                headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
-                ...options
-            });
-            if (!res.ok) {
-                let msg = `HTTP ${res.status}`;
-                try { const d = await res.json(); msg = d.message || d.error || msg; }
-                catch (_) { const t = await res.text(); if (t) msg = t; }
-                throw new Error(msg);
-            }
-            if (res.status === 204) return null;
-            const ct = res.headers.get('content-type') || '';
-            return ct.includes('application/json') ? res.json() : null;
-        }
-
-        function showToast(title, message, type = 'info') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            const borderClass = type === 'warn' ? 'border-amber-500' : 'border-emerald-600';
-            const iconWrapClass = type === 'warn' ? 'bg-amber-50 text-amber-600' : 'bg-emerald-50 text-emerald-600';
-            const iconName = type === 'warn' ? 'alert-circle' : 'check-circle';
-            toast.className = `pointer-events-auto bg-white border-l-4 ${borderClass} rounded-xl shadow-lg p-3.5 flex items-start gap-3 animate-slide-in`;
-            toast.innerHTML = `
-                <div class="w-8 h-8 rounded-lg ${iconWrapClass} flex items-center justify-center shrink-0">
-                    <i data-lucide="${iconName}" class="w-4 h-4"></i>
-                </div>
-                <div class="flex-1 min-w-0">
-                    <p class="text-xs font-bold text-slate-800">${title}</p>
-                    <p class="text-[11px] text-slate-600 mt-0.5 break-words">${message}</p>
-                </div>
-            `;
-            container.appendChild(toast);
-            if (typeof lucide !== 'undefined') lucide.createIcons();
-            setTimeout(() => toast.remove(), 3500);
-        }
-
-        async function loadEmployees() {
-            const sel = document.getElementById('emp-select');
-            try {
-                const emps = await apiRequest('/employees');
-                sel.innerHTML = '<option value="">-- ဝန်ထမ်း ရွေးချယ်ပါ --</option>';
-                (Array.isArray(emps) ? emps : []).forEach(e => {
-                    const id = String(e.empId ?? e.id ?? '');
-                    const name = e.fullName || e.name || '';
-                    const opt = document.createElement('option');
-                    opt.value = id;
-                    opt.dataset.name = name;
-                    opt.textContent = `${id} - ${name}`;
-                    sel.appendChild(opt);
-                });
-            } catch (_) {
-                // Keep empty option if API not ready
-            }
-        }
-
-        async function loadDevices() {
-            try {
-                const res = await apiRequest('/phone-devices');
-                devices = Array.isArray(res) ? res : [];
-            } catch (_) {
-                devices = [];
-            }
-            updateStats();
-            renderTable();
-        }
-
-        function updateStats() {
-            document.getElementById('total-count').textContent = devices.length;
-            document.getElementById('active-count').textContent = devices.filter(d => d.status === 'ACTIVE').length;
-            document.getElementById('blocked-count').textContent = devices.filter(d => d.status === 'BLOCKED').length;
-        }
-
-        function startEdit(id) {
-            const item = devices.find(d => String(d.id) === String(id));
-            if (!item) return;
-            editingId = item.id;
-            document.getElementById('form-title').textContent = 'ဖုန်း Register ပြင်ဆင်ရန်';
-            document.getElementById('form-endpoint').textContent = `API: PUT /api/phone-devices/${item.id}`;
-            document.getElementById('cancel-btn').classList.remove('hidden');
-
-            document.getElementById('emp-select').value = item.empId || '';
-            document.getElementById('device-ip').value = item.deviceIp || '';
-            document.getElementById('device-name').value = item.deviceName || '';
-            document.getElementById('device-status').value = item.status || 'ACTIVE';
-
-            const btn = document.getElementById('submit-btn');
-            btn.className = 'w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition cursor-pointer';
-            btn.innerHTML = '<i data-lucide="save" class="w-4 h-4"></i><span>ပြင်ဆင်ချက် သိမ်းဆည်းမည်</span>';
-            if (typeof lucide !== 'undefined') lucide.createIcons();
-        }
-
-        function resetForm() {
-            editingId = null;
-            document.getElementById('form-title').textContent = 'ဖုန်း Register ထည့်ရန်';
-            document.getElementById('form-endpoint').textContent = 'API: POST /api/phone-devices';
-            document.getElementById('cancel-btn').classList.add('hidden');
-            document.getElementById('emp-select').value = '';
-            document.getElementById('device-ip').value = '';
-            document.getElementById('device-name').value = '';
-            document.getElementById('device-status').value = 'ACTIVE';
-
-            const btn = document.getElementById('submit-btn');
-            btn.className = 'w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold transition cursor-pointer';
-            btn.innerHTML = '<i data-lucide="plus-circle" class="w-4 h-4"></i><span>Register သိမ်းဆည်းမည်</span>';
-            if (typeof lucide !== 'undefined') lucide.createIcons();
-        }
-
-        async function saveDevice(event) {
-            event.preventDefault();
-            const sel = document.getElementById('emp-select');
-            const empId = sel.value.trim();
-            const fullName = sel.selectedOptions[0]?.dataset?.name || '';
-            const deviceIp = document.getElementById('device-ip').value.trim();
-            const deviceName = document.getElementById('device-name').value.trim() || 'Registered Phone';
-            const status = document.getElementById('device-status').value;
-            if (!empId || !deviceIp) return;
-
-            const payload = { empId, fullName, deviceIp, deviceName, status };
-
-            try {
-                if (editingId) {
-                    await apiRequest(`/phone-devices/${encodeURIComponent(editingId)}`, {
-                        method: 'PUT',
-                        body: JSON.stringify(payload)
-                    });
-                    showToast('ပြင်ဆင်ပြီးပါပြီ', `${fullName} (${deviceIp})`);
-                } else {
-                    await apiRequest('/phone-devices', {
-                        method: 'POST',
-                        body: JSON.stringify(payload)
-                    });
-                    showToast('Register ထည့်ပြီးပါပြီ', `${fullName} (${deviceIp})`);
-                }
-                resetForm();
-                await loadDevices();
-            } catch (err) {
-                showToast('သိမ်းဆည်း၍ မရပါ', err.message, 'warn');
-            }
-        }
-
-        async function deleteDevice(id, ip) {
-            try {
-                await apiRequest(`/phone-devices/${encodeURIComponent(id)}`, { method: 'DELETE' });
-                if (editingId === id) resetForm();
-                await loadDevices();
-                showToast('ဖျက်ပြီးပါပြီ', ip);
-            } catch (err) {
-                showToast('ဖျက်၍ မရပါ', err.message, 'warn');
-            }
-        }
-
-        function renderTable() {
-            const tbody = document.getElementById('device-tbody');
-            const q = (document.getElementById('search-input').value || '').toLowerCase().trim();
-            const status = document.getElementById('status-filter').value;
-            tbody.innerHTML = '';
-
-            const rows = devices.filter(d => {
-                if (status !== 'ALL' && d.status !== status) return false;
-                if (q && !(
-                    String(d.empId || '').toLowerCase().includes(q) ||
-                    String(d.fullName || '').toLowerCase().includes(q) ||
-                    String(d.deviceIp || '').toLowerCase().includes(q) ||
-                    String(d.deviceName || '').toLowerCase().includes(q)
-                )) return false;
-                return true;
-            });
-
-            if (!rows.length) {
-                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-xs text-slate-400">Register လုပ်ထားသော ဖုန်း မရှိသေးပါ။</td></tr>`;
-                return;
-            }
-
-            rows.forEach((d, idx) => {
-                const isActive = d.status === 'ACTIVE';
-                const tr = document.createElement('tr');
-                tr.className = 'hover:bg-slate-50/90 transition';
-                tr.innerHTML = `
-                    <td class="py-3 px-4 font-mono text-xs text-slate-400">${idx + 1}</td>
-                    <td class="py-3 px-4 font-mono text-xs font-bold text-slate-800">${d.empId}</td>
-                    <td class="py-3 px-4 font-bold text-slate-800">${d.fullName || '-'}</td>
-                    <td class="py-3 px-4 font-mono text-xs font-semibold text-sky-700">${d.deviceIp}</td>
-                    <td class="py-3 px-4 text-xs text-slate-600">${d.deviceName || '-'}</td>
-                    <td class="py-3 px-4">
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold ${isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${d.status}</span>
-                    </td>
-                    <td class="py-3 px-4 text-right whitespace-nowrap">
-                        <div class="inline-flex items-center gap-1">
-                            <button type="button" onclick="startEdit('${d.id}')" title="ပြင်ဆင်ရန်"
-                                class="p-1.5 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition cursor-pointer">
-                                <i data-lucide="pencil" class="w-4 h-4"></i>
-                            </button>
-                            <button type="button" onclick="deleteDevice('${d.id}', '${d.deviceIp}')" title="ဖျက်ရန်"
-                                class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
-                                <i data-lucide="trash-2" class="w-4 h-4"></i>
-                            </button>
-                        </div>
-                    </td>
-                `;
-                tbody.appendChild(tr);
-            });
-            if (typeof lucide !== 'undefined') lucide.createIcons();
-        }
-
-        window.onload = async function () {
-            await loadEmployees();
-            await loadDevices();
-            if (typeof lucide !== 'undefined') lucide.createIcons();
-        };
+    <script>      
+       lucide.createIcons();       
     </script>
 </body>
 </html>

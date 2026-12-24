@@ -26,6 +26,8 @@ public class DeviceRegisterController {
 	public String  Device(Model model) {
 		model.addAttribute("dto", new EmployeeDeviceDto());
 		model.addAttribute("employees", employeerepo.findAll());
+		// phone device list
+		model.addAttribute("deviceregisters",service.findAllDeviceRegister());
 		return "phone-register";
 	}
 	
