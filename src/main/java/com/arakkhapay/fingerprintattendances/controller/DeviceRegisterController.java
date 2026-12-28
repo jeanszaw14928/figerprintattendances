@@ -37,13 +37,19 @@ public class DeviceRegisterController {
 		model.addAttribute("deviceregisters",service.findAllDeviceRegister());
 		// create form
 		model.addAttribute("isEdit", false);
-		return "phone-register";
+		// Totla, Active and Blocked
+		model.addAttribute("totalDevices", service.getTotalDevices());
+		model.addAttribute("activeDevices", service.getActiveDevices());
+		model.addAttribute("blockedDevices", service.getBlockedDevices());
+		return "phoneregister/phone-register";
 	}
 	
 	// post register
 	@PostMapping("/register")
-	public String registerDevice(@ModelAttribute EmployeeDeviceDto dto) {
+	public String registerDevice(@ModelAttribute EmployeeDeviceDto dto,
+			RedirectAttributes redirectAttributes) {
 		service.registerDevice(dto);
+		redirectAttributes.addFlashAttribute("successMessage","Device Create Successfully");
 		return "redirect:/device/register";
 	}
 	
@@ -65,7 +71,7 @@ public class DeviceRegisterController {
 		model.addAttribute("deviceIpAddress",device.getIpAddress());
 		model.addAttribute("deviceEmployeeName",device.getEmployee().getName());
 		
-		return "phone-register";
+		return "phoneregister/phone-register";
 	}
 	
 	// device update
@@ -75,7 +81,7 @@ public class DeviceRegisterController {
 			RedirectAttributes redirectAttributes) {
 		service.updateDevice(id, dto);
 		
-		redirectAttributes.addFlashAttribute("success","Device updated successfully!");
+		redirectAttributes.addFlashAttribute("successMessage","Device updated successfully!");
 		return "redirect:/device/register";
 	}
 	
@@ -84,7 +90,7 @@ public class DeviceRegisterController {
 	public String deleteDevice(@PathVariable Long id,
 			RedirectAttributes redirectAttributes) {
 		service.deleteDevice(id);
-		redirectAttributes.addFlashAttribute("success","Device deleted successfully!");
+		redirectAttributes.addFlashAttribute("successMessage","Device deleted successfully!");
 		return "redirect:/device/register";
 	}
 }

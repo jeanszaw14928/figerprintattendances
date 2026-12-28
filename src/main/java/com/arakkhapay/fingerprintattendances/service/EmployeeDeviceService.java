@@ -67,4 +67,18 @@ public class EmployeeDeviceService {
 		EmployeeDeviceModel device = employeedevicerepo.findById(id).orElseThrow(() -> new RuntimeException("Device not foud"));
 		employeedevicerepo.delete(device);
 	}
+	
+	// Total Device
+	public long getTotalDevices() {
+		return employeedevicerepo.count();
+	}
+	// active device
+	public long getActiveDevices() {
+		return employeedevicerepo.countByActiveTrue();
+	}
+	
+	// blocked device
+	public long getBlockedDevices() {
+		return employeedevicerepo.countByActiveFalse();
+	}
 }

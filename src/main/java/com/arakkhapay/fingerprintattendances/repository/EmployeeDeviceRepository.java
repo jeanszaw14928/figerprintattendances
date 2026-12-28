@@ -22,4 +22,9 @@ public interface EmployeeDeviceRepository extends JpaRepository<EmployeeDeviceMo
 	
 	// Active ဖြစ်တဲ့ Device ကိုသာ ရှာရန်
 	Optional<EmployeeDeviceModel> findByDeviceIdAndActiveTrue(String deviceId);
+	
+	// Active count
+	long countByActiveTrue();
+	// Blocked Count
+	long countByActiveFalse();
 	}

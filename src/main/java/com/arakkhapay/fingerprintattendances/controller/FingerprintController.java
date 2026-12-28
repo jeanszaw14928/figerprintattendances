@@ -16,8 +16,11 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class FingerprintController {
 	private final WorkService workSer;
-	
-	@GetMapping({"/", "/index", "/dashboard"})
+	@GetMapping("/")
+	public String index() {
+		return "index";
+	}
+	@GetMapping( "/dashboard")
     public String dashboard(Model model) {
 		model.addAttribute("dto", new WorkDto());
         return "dashboard";

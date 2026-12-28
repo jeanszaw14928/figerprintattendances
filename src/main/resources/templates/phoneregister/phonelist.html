@@ -1,0 +1,44 @@
+<div class="overflow-x-auto" th:fragment="phonelist">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                                <th class="py-3 px-4">စဉ်</th>
+                                <th class="py-3 px-4">PIN</th>
+                                <th class="py-3 px-4">ဝန်ထမ်းအမည်</th>
+                                <th class="py-3 px-4">ဖုန်း IP</th>
+                                <th class="py-3 px-4">ဖုန်းအမည်</th>
+                                <th class="py-3 px-4">အခြေအနေ</th>
+                                <th class="py-3 px-4 text-right">လုပ်ဆောင်ချက်</th>
+                            </tr>
+                        </thead>
+                        <tbody id="device-tbody" class="divide-y divide-slate-100 text-sm">
+                        		<tr class="hover:bg-slate-50 transition-colors cursor-pointer" th:each="employeedevice,status : ${deviceregisters}">
+                        			<td class="py-3.5 px-5 font-medium text-slate-900" th:text="${status.count}"></td>
+                        			<td class="py-3.5 px-5 font-medium text-slate-900" th:text="${employeedevice.employee.pin}"></td>
+                        			<td class="py-3.5 px-5 font-medium text-slate-900" th:text="${employeedevice.employee.name}"></td>
+                        			<td class="py-3.5 px-5 font-medium text-slate-900" th:text="${employeedevice.ipAddress}"></td>
+                        			<td class="py-3.5 px-5 font-medium text-slate-900" th:text="${employeedevice.deviceModel}"></td>
+                        			<td class="py-3.5 px-5 font-medium text-slate-900">
+								    <span th:text="${employeedevice.active ? 'Active' : 'Blocked'}"
+								          th:class="${employeedevice.active ? 'text-green-600' : 'text-red-600'}">
+								    </span>
+								</td>
+								<td>
+					                <a class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-2xs"
+					                th:href="@{/device/edit/{id}(id=${employeedevice.id})}">
+					                    ပြင်ရန်
+					                </a>
+
+					                <form th:action="@{/device/delete/{id}(id=${employeedevice.id})}"
+					                       method="post" style="display:inline;">
+					                    <button class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-600 text-white text-xs font-bold shadow-2xs"
+					                     type="submit">ဖျက်ရန်</button>
+					                </form>
+					            </td>  
+                        		</tr>
+                        		<tr th:if="${#lists.isEmpty(deviceregisters)}">
+                        			<td class="text-center text-blod"> Device Register မရှိသေးပါ။</td>
+                        		</tr>
+                        </tbody>
+                    </table>
+                </div>

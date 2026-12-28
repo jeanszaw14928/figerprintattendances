@@ -104,13 +104,13 @@
 
             <div class="flex items-center gap-2 text-xs font-bold">
                 <span class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700">
-                    စုစုပေါင်း: <span id="total-count" class="font-mono text-indigo-600">0</span>
+                    စုစုပေါင်း: <span id="total-count" class="font-mono text-indigo-600" th:text="${totalDevices}">0</span>
                 </span>
-                <span class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700">
-                    ACTIVE: <span id="active-count" class="font-mono">0</span>
+                <span  class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700">
+                    ACTIVE: <span id="active-count" class="font-mono" th:text="${activeDevices}">0</span>
                 </span>
                 <span class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700">
-                    BLOCKED: <span id="blocked-count" class="font-mono">0</span>
+                    BLOCKED: <span id="blocked-count" class="font-mono" th:text="${blockedDevices}" >0</span>
                 </span>
             </div>
         </div>
@@ -129,87 +129,17 @@
                         ပယ်ဖျက်ရန်
                     </button>
                 </div>
-
-                <form th:object="${dto}" th:action="${isEdit}
-                							? @{/device/update/{id}(id=${deviceId})}
-                							: @{/device/register}" method="post" class="p-5 space-y-4">
-                    <!-- Update Form -->
-				<div th:if="${isEdit}">
-				
-				    <label class="block text-xs font-bold text-slate-700 mb-1.5">
-				        ဝန်ထမ်းအမည်
-				    </label>
-				
-				    <input type="text"
-				           th:value="${deviceEmployeeName}"
-				           readonly
-				           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-100 text-sm">
-				
-				    <label class="block text-xs font-bold text-slate-700 mb-1.5 mt-4">
-				        ဖုန်း IP Address
-				    </label>
-				
-				    <input type="text"
-				           th:value="${deviceIpAddress}"
-				           readonly
-				           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-100 text-sm">
-				
-				</div>
-
-                    <!-- create form -->
-                    <div th:if="${!isEdit}">
-                        <label for="emp-select" class="block text-xs font-bold text-slate-700 mb-1.5">
-                            ဝန်ထမ်း / PIN <span class="text-rose-500">*</span>
-                        </label>
-                        <select id="emp-select" required th:field="*{employeeId}"
-                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-900 focus:border-indigo-500 focus:outline-none">
-                            <option value="">-- ဝန်ထမ်း ရွေးချယ်ပါ --</option>
-                            <option th:each="emp : ${employees}"
-                            th:value="${emp.id}"
-                            th:text="${emp.name + '(PIN: '+ emp.pin + ')'}"></option>                       
-                        </select>
-                    </div>
-
-                    <div th:if="${!isEdit}">
-                        <label for="device-ip" class="block text-xs font-bold text-slate-700 mb-1.5">
-                            ဖုန်း IP Address <span class="text-rose-500">*</span>
-                        </label>
-                        <input th:field="*{ipAddress}" type="text" id="device-ip" required placeholder="ဥပမာ - 192.168.1.109"
-                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-mono text-slate-900 focus:border-indigo-500 focus:outline-none">
-                    </div>
-
-                    <div>
-                        <label for="device-name" class="block text-xs font-bold text-slate-700 mb-1.5">
-                            ဖုန်းအမည် / Model
-                        </label>
-                        <input th:field="*{deviceModel}" type="text" id="device-name" placeholder="ဥပမာ - Samsung A55 / Redmi Note"
-                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 focus:border-indigo-500 focus:outline-none">
-                    </div>
-                    
-                    <div th:if="${isEdit}">
-                        <label for="device-status" class="block text-xs font-bold text-slate-700 mb-1.5">
-                            အခြေအနေ (Status) <span class="text-rose-500">*</span>
-                        </label>
-                        <select th:field="*{active}" id="device-status" required
-                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-900 focus:border-indigo-500 focus:outline-none">
-                            <option value="true">ACTIVE</option>
-                            <option value="false">BLOCKED</option>
-                        </select>
-                    </div>
-
-                    <button id="submit-btn" type="submit"
-                    		th:text="${isEdit} ? 'ပြန်လည်ပြုပြင်ရန်' : 'သိမ်းဆည်းရန်' "
-                        class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold transition cursor-pointer">
-                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                        
-                    </button>
-                </form>
+			<!-- register form -->
+               <div th:replace="~{phoneregister/registerform :: registerform}"></div>
             </div>
 
             <!-- Table (8 Cols) -->
             <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 overflow-hidden">
                 <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                     <div th:replace="~{fragments/alert :: alerts}"></div>
                     <div>
+                    <!-- alert message -->
+                    
                         <h3 class="text-sm sm:text-base font-bold text-slate-900">Register လုပ်ထားသော ဖုန်းစာရင်း</h3>
                         <p class="text-xs text-slate-500 mt-0.5">PIN၊ အမည်၊ IP Address ဖြင့် ရှာဖွေခြင်းနှင့် ပြင်ဆင်/ပိတ်ခြင်း</p>
                     </div>
@@ -226,47 +156,8 @@
                     </div>
                 </div>
 
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                                <th class="py-3 px-4">စဉ်</th>
-                                <th class="py-3 px-4">PIN</th>
-                                <th class="py-3 px-4">ဝန်ထမ်းအမည်</th>
-                                <th class="py-3 px-4">ဖုန်း IP</th>
-                                <th class="py-3 px-4">ဖုန်းအမည်</th>
-                                <th class="py-3 px-4">အခြေအနေ</th>
-                                <th class="py-3 px-4 text-right">လုပ်ဆောင်ချက်</th>
-                            </tr>
-                        </thead>
-                        <tbody id="device-tbody" class="divide-y divide-slate-100 text-sm">
-                        		<tr class="hover:bg-slate-50 transition-colors cursor-pointer" th:each="employeedevice,status : ${deviceregisters}">
-                        			<td class="py-3.5 px-5 font-medium text-slate-900" th:text="${status.count}"></td>
-                        			<td class="py-3.5 px-5 font-medium text-slate-900" th:text="${employeedevice.employee.pin}"></td>
-                        			<td class="py-3.5 px-5 font-medium text-slate-900" th:text="${employeedevice.employee.name}"></td>
-                        			<td class="py-3.5 px-5 font-medium text-slate-900" th:text="${employeedevice.ipAddress}"></td>
-                        			<td class="py-3.5 px-5 font-medium text-slate-900" th:text="${employeedevice.deviceModel}"></td>
-                        			<td class="py-3.5 px-5 font-medium text-slate-900">
-								    <span th:text="${employeedevice.active ? 'Active' : 'Blocked'}"
-								          th:class="${employeedevice.active ? 'text-green-600' : 'text-red-600'}">
-								    </span>
-								</td>
-								<td>
-					                <a class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-2xs"
-					                th:href="@{/device/edit/{id}(id=${employeedevice.id})}">
-					                    ပြင်ရန်
-					                </a>
-
-					                <form 
-					                      style="display:inline;">
-					                    <button class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-600 text-white text-xs font-bold shadow-2xs"
-					                     type="submit">ဖျက်ရန်</button>
-					                </form>
-					            </td>  
-                        		</tr>
-                        </tbody>
-                    </table>
-                </div>
+                <!-- phone list -->
+                <div th:replace="~{phoneregister/phonelist :: phonelist}"></div>
             </div>
         </div>
     </main>
