@@ -7,6 +7,7 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 
 import com.arakkhapay.fingerprintattendances.dto.EmployeeDeviceDto;
+import com.arakkhapay.fingerprintattendances.dto.RegisterUpdateDto;
 import com.arakkhapay.fingerprintattendances.model.EmployeeDeviceModel;
 import com.arakkhapay.fingerprintattendances.model.EmployeeModel;
 import com.arakkhapay.fingerprintattendances.repository.EmployeeDeviceRepository;
@@ -49,5 +50,21 @@ public class EmployeeDeviceService {
 		device.setDeviceModel(dto.getDeviceModel());
 		device.setActive(dto.isActive());
 		return employeedevicerepo.save(device);
+	}
+	
+	// Register Device Update
+	public EmployeeDeviceModel updateDevice(Long id,RegisterUpdateDto dto) {
+		EmployeeDeviceModel device = employeedevicerepo.findById(id).orElseThrow(() -> new RuntimeException("Device Not Found"));
+		
+		device.setDeviceModel(dto.getDeviceModel());
+		device.setActive(dto.isActive());
+		
+		return employeedevicerepo.save(device);
+	}
+	
+	// Register Device Delete
+	public void deleteDevice(Long id) {
+		EmployeeDeviceModel device = employeedevicerepo.findById(id).orElseThrow(() -> new RuntimeException("Device not foud"));
+		employeedevicerepo.delete(device);
 	}
 }

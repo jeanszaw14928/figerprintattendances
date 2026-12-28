@@ -4,10 +4,15 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.arakkhapay.fingerprintattendances.dto.EmployeeDeviceDto;
+import com.arakkhapay.fingerprintattendances.dto.RegisterUpdateDto;
+import com.arakkhapay.fingerprintattendances.model.EmployeeDeviceModel;
+import com.arakkhapay.fingerprintattendances.repository.EmployeeDeviceRepository;
 import com.arakkhapay.fingerprintattendances.repository.EmployeeRepository;
 import com.arakkhapay.fingerprintattendances.service.EmployeeDeviceService;
 
@@ -17,6 +22,8 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @RequestMapping("/device")
 public class DeviceRegisterController {
+	// Employee Device
+	private final EmployeeDeviceRepository repo;
 	private final EmployeeDeviceService service;
 	//employee
 	private final EmployeeRepository employeerepo;
@@ -28,6 +35,8 @@ public class DeviceRegisterController {
 		model.addAttribute("employees", employeerepo.findAll());
 		// phone device list
 		model.addAttribute("deviceregisters",service.findAllDeviceRegister());
+		// create form
+		model.addAttribute("isEdit", false);
 		return "phone-register";
 	}
 	
@@ -35,6 +44,47 @@ public class DeviceRegisterController {
 	@PostMapping("/register")
 	public String registerDevice(@ModelAttribute EmployeeDeviceDto dto) {
 		service.registerDevice(dto);
+		return "redirect:/device/register";
+	}
+	
+	// device edit form
+	@GetMapping("/edit/{id}")
+	public String edit(@PathVariable Long id,Model model) {
+		EmployeeDeviceModel device = repo.findById(id).orElseThrow(() -> new RuntimeException("Device not found"));
+		
+		RegisterUpdateDto dto = new RegisterUpdateDto();
+		dto.setDeviceModel(device.getDeviceModel());
+		dto.setActive(device.isActive());
+		
+		model.addAttribute("dto",dto);
+		model.addAttribute("deviceId",id);
+		// edit form
+		model.addAttribute("isEdit", true);
+		model.addAttribute("employees", employeerepo.findAll());
+		model.addAttribute("deviceregisters",service.findAllDeviceRegister());
+		model.addAttribute("deviceIpAddress",device.getIpAddress());
+		model.addAttribute("deviceEmployeeName",device.getEmployee().getName());
+		
+		return "phone-register";
+	}
+	
+	// device update
+	@PostMapping("/update/{id}")
+	public String updateDevice(@PathVariable Long id,
+			@ModelAttribute("dto") RegisterUpdateDto dto,
+			RedirectAttributes redirectAttributes) {
+		service.updateDevice(id, dto);
+		
+		redirectAttributes.addFlashAttribute("success","Device updated successfully!");
+		return "redirect:/device/register";
+	}
+	
+	// device delete
+	@PostMapping("/delete/{id}")
+	public String deleteDevice(@PathVariable Long id,
+			RedirectAttributes redirectAttributes) {
+		service.deleteDevice(id);
+		redirectAttributes.addFlashAttribute("success","Device deleted successfully!");
 		return "redirect:/device/register";
 	}
 }
