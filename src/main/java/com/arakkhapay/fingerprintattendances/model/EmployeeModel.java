@@ -42,6 +42,12 @@ public class EmployeeModel {
 	@Enumerated(EnumType.STRING)
 	private EmployeeStatus status = EmployeeStatus.ACTIVE;
 	
+	@Column(nullable = false)
+	private String password;
+	
+	@Column(nullable = false, length = 30)
+	private String role = "EMPLOYEE";
+	
 	private LocalDateTime createdAt;
 	
 	// secure token ရဲ့ hashကိုသာ သိမ်းမယ်

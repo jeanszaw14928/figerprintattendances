@@ -1,125 +1,240 @@
 <!DOCTYPE html>
-<html lang="my" xmlns:th="http://www.thymeleaf.org">
+<html lang="my">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ရုံးတက်/ရုံးဆင်း လက်ဗွေမှတ်တမ်း</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-
-  <!-- Google Fonts (Myanmar + English/Numbers) -->
+  <title>ရုံးတက်ရုံးဆင်း</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans Myanmar"', 'Pyidaungsu', 'Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
   <style>
-    body {
-      font-family: 'Plus Jakarta Sans', 'Noto Sans Myanmar', sans-serif;
-      background-color: #f4f6f9;
-      color: #1e293b;
-      min-height: 100vh;
-    }
-    button, input, select, textarea {
-      font-family: 'Plus Jakarta Sans', 'Noto Sans Myanmar', sans-serif;
-    }
-    .hero-header {
-      background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
-    }
-    .info-box {
-      background-color: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 16px;
-    }
-    .time-card {
-      background-color: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 16px;
-    }
+    body { -webkit-tap-highlight-color: transparent; }
   </style>
 </head>
-<body class="d-flex align-items-center justify-content-center py-4 px-3">
+<body class="min-h-screen bg-slate-50 text-slate-900 antialiased flex flex-col items-center justify-between px-4 py-5">
 
-  <div class="w-100" style="max-width: 480px;">
-
-    <!-- Flash Messages -->
-    <div th:if="${message}" class="alert alert-success rounded-4 shadow-sm small fw-semibold mb-3" th:text="${message}"></div>
-    <div th:if="${error}" class="alert alert-danger rounded-4 shadow-sm small fw-semibold mb-3" th:text="${error}"></div>
-
-    <!-- Main Mobile Biometric Card -->
-    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
-
-      <!-- Blue Header -->
-      <div class="hero-header text-white p-4 d-flex align-items-start justify-content-between gap-2">
-        <div>
-          <h1 class="h5 fw-bold mb-1">ရုံးတက်/ရုံးဆင်း လက်ဗွေမှတ်တမ်း</h1>
-          <div class="small text-white-50">Mobile IP Biometric Check-In / Out</div>
-        </div>
-        <span class="badge rounded-pill bg-white bg-opacity-25 text-white fw-semibold px-3 py-2"
-              th:text="${(tapCount != null ? tapCount : 0) + '/2 ကြိမ်'}">0/2 ကြိမ်</span>
-      </div>
-
-      <!-- Body -->
-      <div class="card-body p-4 vstack gap-3">
-
-        <!-- Phone IP Box -->
-        <div class="info-box p-3">
-          <div class="d-flex align-items-center justify-content-between mb-1">
-            <span class="small text-secondary fw-medium">ဖုန်း IP Address</span>
-            <span class="small text-secondary">-</span>
-          </div>
-          <div class="h6 fw-bold mb-1 text-dark"
-               th:text="${allowedDevice != null} ? ${clientIp} : 'ခွင့်ပြုထားသော ဖုန်း IP မဟုတ်ပါ'">
-            ခွင့်ပြုထားသော ဖုန်း IP မဟုတ်ပါ
-          </div>
-          <div class="small text-secondary"
-               th:text="${allowedDevice != null} ? ${allowedDevice.fullName} : '-'">-</div>
-        </div>
-
-        <!-- Check-In / Check-Out Time Cards -->
-        <div class="row g-3">
-          <div class="col-6">
-            <div class="time-card p-3">
-              <div class="small text-secondary mb-1">ရုံးတက်ချိန် (Check-In)</div>
-              <div class="h5 fw-bold mb-0 text-success"
-                   th:text="${checkInTime != null ? checkInTime : '-- : --'}">-- : --</div>
-            </div>
-          </div>
-          <div class="col-6">
-            <div class="time-card p-3">
-              <div class="small text-secondary mb-1">ရုံးဆင်းချိန် (Check-Out)</div>
-              <div class="h5 fw-bold mb-0 text-dark"
-                   th:text="${checkOutTime != null ? checkOutTime : '-- : --'}">-- : --</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Direct Spring Boot Form Actions (No JS CRUD) -->
-        <div class="d-grid gap-2 pt-2">
-          <form th:action="@{/temp-checkin}" method="post">
-            <input type="hidden" name="ipAddress" th:value="${clientIp}" />
-            <button type="submit" class="btn btn-success rounded-3 w-100 py-2 fw-semibold">
-              ရုံးတက် မှတ်တမ်းတင်မည် (Check-In)
-            </button>
-          </form>
-
-          <form th:action="@{/checkout-finalize}" method="post">
-            <input type="hidden" name="ipAddress" th:value="${clientIp}" />
-            <button type="submit" class="btn btn-primary rounded-3 w-100 py-2 fw-semibold">
-              ရုံးဆင်း မှတ်တမ်းတင်မည် (Check-Out)
-            </button>
-          </form>
-        </div>
-
-        <!-- Dashboard Link -->
-        <div class="text-center pt-2">
-          <a th:href="@{/dashboard}" class="small text-decoration-none fw-semibold text-primary">
-            Admin Dashboard သို့ →
-          </a>
-        </div>
-
-      </div>
+  <!-- 1) Small Top Bar -->
+  <header class="w-full max-w-sm flex items-center justify-between pb-3 border-b border-slate-200/80">
+    <div>
+      <p id="live-date" class="text-xs font-medium text-slate-500">--</p>
+      <p class="text-[11px] text-slate-400">ရုံးတက်ရုံးဆင်း</p>
     </div>
+    <p id="live-clock" class="font-mono text-lg font-semibold tracking-tight text-slate-900">00:00:00</p>
+  </header>
 
-  </div>
+  <!-- Center Content -->
+  <main class="w-full max-w-sm my-auto py-6 flex flex-col gap-4">
 
+    <div id="toast" class="hidden rounded-xl bg-slate-900 text-white text-xs font-medium px-4 py-2.5 text-center shadow-sm transition"></div>
+
+    <!-- STATE A: IP Matched -->
+    <section id="view-matched" class="flex flex-col gap-4">
+      <div class="w-full rounded-2xl bg-white border border-slate-200 p-6 shadow-sm text-center">
+        <div class="inline-flex items-center gap-2 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-medium text-emerald-700">
+          <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+          <span class="font-mono">192.168.1.45</span>
+        </div>
+
+        <h1 class="mt-3 text-2xl font-bold text-slate-900 tracking-tight">ဇော်မျိုးနိုင်</h1>
+        <p class="mt-0.5 text-xs text-slate-500">EMP-001 · IT</p>
+
+        <!-- PIN နေရာ (Card ထဲမှာ Compact Strip အနေနဲ့) -->
+        <div class="mt-5 pt-4 border-t border-slate-100 text-left">
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="pin-input" class="text-[11px] font-medium text-slate-500">PIN (၄ လုံး)</label>
+            <button type="button" onclick="togglePinVisibility()" class="text-[11px] text-indigo-600 hover:underline">
+              <span id="pin-toggle-label">ပြရန်</span>
+            </button>
+          </div>
+          <input
+            id="pin-input"
+            type="password"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            maxlength="4"
+            autocomplete="one-time-code"
+            placeholder="••••"
+            oninput="onPinChange()"
+            class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-center font-mono text-base tracking-[0.45em] text-slate-900 focus:bg-white focus:border-indigo-500 focus:outline-none"
+          />
+          <p id="pin-error" class="hidden mt-1.5 text-[11px] text-rose-600 text-center">PIN မမှန်ပါ (စမ်းသပ်ရန်: 1000)</p>
+        </div>
+
+        <!-- 2-Column Summary Row -->
+        <div class="mt-5 pt-4 border-t border-slate-100 grid grid-cols-2 divide-x divide-slate-100">
+          <div class="pr-3">
+            <p class="text-[11px] font-medium text-slate-400">ရုံးတက်ချိန်</p>
+            <p id="checkin-time" class="mt-1 font-mono text-lg font-semibold text-slate-300">--:--</p>
+          </div>
+          <div class="pl-3">
+            <p class="text-[11px] font-medium text-slate-400">ရုံးဆင်းချိန်</p>
+            <p id="checkout-time" class="mt-1 font-mono text-lg font-semibold text-slate-300">--:--</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Primary Toggle Button -->
+      <button
+        id="primary-btn"
+        type="button"
+        disabled
+        onclick="handleAttendanceTap()"
+        class="w-full rounded-2xl bg-slate-300 text-slate-500 font-bold text-base py-4 px-6 shadow-sm cursor-not-allowed transition"
+      >
+        ရုံးတက်မည် (Check In)
+      </button>
+    </section>
+
+    <!-- STATE B: Unmatched IP -->
+    <section id="view-unmatched" class="hidden flex-col gap-4">
+      <div class="w-full rounded-2xl bg-white border border-amber-200 p-6 shadow-sm text-center">
+        <div class="inline-flex items-center gap-2 rounded-full bg-amber-50 border border-amber-200 px-3 py-1 text-xs font-medium text-amber-700">
+          <span class="h-2 w-2 rounded-full bg-amber-500"></span>
+          <span class="font-mono">192.168.1.99</span>
+        </div>
+        <h2 class="mt-4 text-lg font-bold text-slate-900">IP မကိုက်ညီပါ</h2>
+        <p class="mt-2 text-xs leading-relaxed text-slate-500">
+          ဤဖုန်း IP Address ကို စနစ်ထဲတွင် မှတ်ပုံတင်ထားခြင်း မရှိသေးပါ။ ရုံး Wi-Fi ချိတ်ထားခြင်း ရှိ/မရှိ စစ်ဆေးပါ။
+        </p>
+        <button type="button" onclick="setUnmatched(false)" class="mt-5 w-full rounded-xl bg-slate-900 text-white font-semibold text-sm py-3 px-4">
+          ပြန်စစ်မည်
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="w-full max-w-sm pt-2 text-center">
+    <button id="toggle-preview-btn" type="button" onclick="toggleUnmatchedPreview()" class="text-[11px] font-medium text-slate-400 hover:text-slate-600 underline underline-offset-4 transition">
+      Preview: IP မကိုက်ညီပါ
+    </button>
+  </footer>
+
+  <script>
+    const EXPECTED_PIN = '1000'; // Spring Boot backend ဘက်မှာ DB PIN နဲ့ အစားထိုးစစ်ပါ
+    let isCheckedIn = false;
+    let isUnmatched = false;
+    let toastTimer = null;
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('live-clock').textContent = now.toLocaleTimeString('en-GB', { hour12: false });
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      document.getElementById('live-date').textContent =
+        `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
+    }
+
+    function togglePinVisibility() {
+      const input = document.getElementById('pin-input');
+      const label = document.getElementById('pin-toggle-label');
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      label.textContent = show ? 'ဝှက်ရန်' : 'ပြရန်';
+    }
+
+    function refreshButtonState() {
+      const pin = document.getElementById('pin-input').value;
+      const btn = document.getElementById('primary-btn');
+      const ready = pin.length === 4;
+
+      btn.disabled = !ready;
+      if (!ready) {
+        btn.className = 'w-full rounded-2xl bg-slate-300 text-slate-500 font-bold text-base py-4 px-6 shadow-sm cursor-not-allowed transition';
+        return;
+      }
+
+      btn.className = isCheckedIn
+        ? 'w-full rounded-2xl bg-rose-600 hover:bg-rose-700 active:scale-[0.98] transition text-white font-bold text-base py-4 px-6 shadow-sm cursor-pointer'
+        : 'w-full rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] transition text-white font-bold text-base py-4 px-6 shadow-sm cursor-pointer';
+    }
+
+    function onPinChange() {
+      const input = document.getElementById('pin-input');
+      input.value = input.value.replace(/\D/g, '').slice(0, 4);
+      document.getElementById('pin-error').classList.add('hidden');
+      refreshButtonState();
+    }
+
+    function handleAttendanceTap() {
+      const input = document.getElementById('pin-input');
+      const err = document.getElementById('pin-error');
+      const pin = input.value;
+
+      if (pin !== EXPECTED_PIN) {
+        err.classList.remove('hidden');
+        input.focus();
+        return;
+      }
+
+      const now = new Date();
+      const hhmm = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
+      const btn = document.getElementById('primary-btn');
+      const inEl = document.getElementById('checkin-time');
+      const outEl = document.getElementById('checkout-time');
+
+      if (!isCheckedIn) {
+        isCheckedIn = true;
+        inEl.textContent = hhmm;
+        inEl.className = 'mt-1 font-mono text-lg font-semibold text-emerald-600';
+        btn.textContent = 'ရုံးဆင်းမည် (Check Out)';
+        showToast(`ရုံးတက်ချိန် ${hhmm} မှတ်ပြီးပါပြီ`);
+      } else {
+        isCheckedIn = false;
+        outEl.textContent = hhmm;
+        outEl.className = 'mt-1 font-mono text-lg font-semibold text-rose-600';
+        btn.textContent = 'ရုံးတက်မည် (Check In)';
+        showToast(`ရုံးဆင်းချိန် ${hhmm} မှတ်ပြီးပါပြီ`);
+      }
+
+      input.value = '';
+      refreshButtonState();
+    }
+
+    function setUnmatched(state) {
+      isUnmatched = state;
+      const matched = document.getElementById('view-matched');
+      const unmatched = document.getElementById('view-unmatched');
+      const link = document.getElementById('toggle-preview-btn');
+
+      if (isUnmatched) {
+        matched.classList.add('hidden');
+        unmatched.classList.remove('hidden');
+        unmatched.classList.add('flex');
+        link.textContent = 'Preview: IP ကိုက်ညီပါသည်';
+      } else {
+        unmatched.classList.add('hidden');
+        unmatched.classList.remove('flex');
+        matched.classList.remove('hidden');
+        link.textContent = 'Preview: IP မကိုက်ညီပါ';
+      }
+    }
+
+    function toggleUnmatchedPreview() {
+      setUnmatched(!isUnmatched);
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+  </script>
 </body>
 </html>
