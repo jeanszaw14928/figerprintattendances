@@ -16,7 +16,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class FingerprintController {
 	private final WorkService workSer;
-	@GetMapping("/")
+	@GetMapping("/login")
 	public String index() {
 		return "index";
 	}

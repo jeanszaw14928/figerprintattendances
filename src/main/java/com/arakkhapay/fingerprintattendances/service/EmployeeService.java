@@ -1,6 +1,7 @@
 package com.arakkhapay.fingerprintattendances.service;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
@@ -53,9 +54,9 @@ public class EmployeeService {
 	public EmployeeModel update(EmployeeDto dto) {
 		EmployeeModel employee = findById(dto.getId());
 		
-		EmployeeModel existing = employeeRepo.findByPin(dto.getPin());
+		Optional<EmployeeModel> existing = employeeRepo.findByPin(dto.getPin());
 		
-		if(existing != null && !existing.getId().equals(employee.getId())) {
+		if(existing != null && !existing.get().equals(employee.getId())) {
 			throw new IllegalArgumentException("PIN already exists!");
 		}
 		
