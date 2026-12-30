@@ -1,5 +1,7 @@
 package com.arakkhapay.fingerprintattendances.controller;
 
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,8 +19,27 @@ import lombok.RequiredArgsConstructor;
 public class FingerprintController {
 	private final WorkService workSer;
 	@GetMapping("/login")
-	public String index() {
-		return "index";
+	public String index(Authentication authentication, Model model) {
+
+	    System.out.println("========== LOGIN DEBUG ==========");
+
+	    System.out.println("Authentication: " + authentication);
+
+	    System.out.println("Is Authenticated: "
+	            + (authentication != null && authentication.isAuthenticated()));
+
+	    System.out.println("Principal: "
+	            + (authentication != null ? authentication.getPrincipal() : "NULL"));
+
+	    boolean loggedIn = authentication != null
+	            && authentication.isAuthenticated()
+	            && !(authentication instanceof AnonymousAuthenticationToken);
+
+	    System.out.println("LOGIN STATUS: " + loggedIn);
+
+	    model.addAttribute("loggedIn", loggedIn);
+
+	    return "index";
 	}
 	@GetMapping( "/dashboard")
     public String dashboard(Model model) {
