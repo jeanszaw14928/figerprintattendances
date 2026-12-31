@@ -47,9 +47,11 @@
           <span class="font-mono">192.168.1.45</span>
         </div>
 
-        <h1 class="mt-3 text-2xl font-bold text-slate-900 tracking-tight">ဇော်မျိုးနိုင်</h1>
+		<div th:if="${loggedIn}">
+        <h1 class="mt-3 text-2xl font-bold text-slate-900 tracking-tight" th:text="${employeeName}">ဇော်မျိုးနိုင်</h1>
         <p class="mt-0.5 text-xs text-slate-500">EMP-001 · IT</p>
-
+		</div>
+		
         <!-- PIN နေရာ (Card ထဲမှာ Compact Strip အနေနဲ့) -->
         <div class="mt-5 pt-4 border-t border-slate-100 text-left">
           <div class="flex items-center justify-between mb-1.5">
@@ -77,14 +79,12 @@
             inputmode="numeric"
             pattern="[0-9]{4}"
             minlength="4"
-        	maxlength="4"
+        		maxlength="4"
             required
             placeholder="••••"
+            oninput="autoPinLogin(this)"
             class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-center font-mono text-base tracking-[0.45em] text-slate-900 focus:bg-white focus:border-indigo-500 focus:outline-none"
-        />
-         <button type="submit">
-        Login
-    </button>
+        />     
 
     </div>
 
@@ -118,17 +118,18 @@
 
       <!-- Primary Toggle Button -->
       <button
-    id="primary-btn"
-    type="button"
-    th:disabled="${!loggedIn}"
-    th:class="${loggedIn} ?
-    'w-full rounded-2xl bg-emerald-600 text-white font-bold text-base py-4 px-6 shadow-sm cursor-pointer transition' :
-    'w-full rounded-2xl bg-slate-300 text-slate-500 font-bold text-base py-4 px-6 shadow-sm cursor-not-allowed transition'"
-    onclick="handleAttendanceTap()">
-
-    ရုံးတက်မည် (Check In)
-
-</button>
+		    id="primary-btn"
+		    type="button"
+		    th:disabled="${!loggedIn}"
+		    th:class="${loggedIn} ?
+		    'w-full rounded-2xl bg-emerald-600 text-white font-bold text-base py-4 px-6 shadow-sm cursor-pointer transition' :
+		    'w-full rounded-2xl bg-slate-300 text-slate-500 font-bold text-base py-4 px-6 shadow-sm cursor-not-allowed transition'"
+		    onclick="handleAttendanceTap()">
+		
+		    ရုံးတက်မည် (Check In)
+		
+		</button>
+		
     </section>
 
     <!-- STATE B: Unmatched IP -->
@@ -156,6 +157,17 @@
   </footer>
 
   <script>
+  
+  // pin စစ်တဲ့ function
+  	function autoPinLogin(input){
+	  // pin ၄ လုံးပြည့်မှ စစ်မယ်
+	  if(input.value.length === 4){
+		  // နံပါတ် ၄ လုံး ဖြစ်မဖြစ် စစ်မယ်
+		  if(/^[0-9]{4}$/.test(input.value))
+			  // Login Form ကို အလိုအလျောက် submit လုပ်မယ်
+			  input.form.requestSubmit();
+	  }
+  	}
     
     function updateClock() {
       const now = new Date();

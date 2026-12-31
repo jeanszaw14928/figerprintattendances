@@ -9,7 +9,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import com.arakkhapay.fingerprintattendances.dto.WorkDto;
+import com.arakkhapay.fingerprintattendances.model.EmployeeModel;
 import com.arakkhapay.fingerprintattendances.model.WorkModel;
+import com.arakkhapay.fingerprintattendances.repository.EmployeeRepository;
 import com.arakkhapay.fingerprintattendances.service.WorkService;
 
 import lombok.RequiredArgsConstructor;
@@ -18,28 +20,22 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class FingerprintController {
 	private final WorkService workSer;
+	private final EmployeeRepository repo;
 	@GetMapping("/login")
 	public String index(Authentication authentication, Model model) {
-
-	    System.out.println("========== LOGIN DEBUG ==========");
-
-	    System.out.println("Authentication: " + authentication);
-
-	    System.out.println("Is Authenticated: "
-	            + (authentication != null && authentication.isAuthenticated()));
-
-	    System.out.println("Principal: "
-	            + (authentication != null ? authentication.getPrincipal() : "NULL"));
-
-	    boolean loggedIn = authentication != null
-	            && authentication.isAuthenticated()
-	            && !(authentication instanceof AnonymousAuthenticationToken);
-
-	    System.out.println("LOGIN STATUS: " + loggedIn);
-
-	    model.addAttribute("loggedIn", loggedIn);
-
-	    return "index";
+		boolean loggedIn = authentication != null
+				&&  authentication.isAuthenticated()
+				&& !(authentication instanceof AnonymousAuthenticationToken);
+		
+		model.addAttribute("loggedIn", loggedIn);
+		
+		if(loggedIn) {
+			String pin = authentication.getName();
+			EmployeeModel employee = repo.findByPin(pin).orElseThrow(
+					() -> new RuntimeException("Employee not found"));
+		model.addAttribute("employeeName", employee.getName());
+		}
+				return "index";
 	}
 	@GetMapping( "/dashboard")
     public String dashboard(Model model) {
