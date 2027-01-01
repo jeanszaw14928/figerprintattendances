@@ -168,6 +168,27 @@
 			  input.form.requestSubmit();
 	  }
   	}
+  	// device id (UUID)
+  	// Browser Device ID ရယူမယ်
+    function getDeviceId() {
+
+        let deviceId = localStorage.getItem("deviceId");
+
+        // Device ID မရှိသေးရင် အသစ်ထုတ်မယ်
+        if (!deviceId) {
+
+            deviceId = crypto.randomUUID();
+
+            localStorage.setItem("deviceId", deviceId);
+        }
+
+        return deviceId;
+    }
+
+    // Device ID ကို ရယူထားမယ်
+    const deviceId = getDeviceId();
+
+    console.log("Device ID:", deviceId);
     
     function updateClock() {
       const now = new Date();

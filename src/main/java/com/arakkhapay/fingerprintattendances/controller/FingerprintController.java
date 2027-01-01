@@ -9,11 +9,14 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import com.arakkhapay.fingerprintattendances.dto.WorkDto;
+import com.arakkhapay.fingerprintattendances.model.EmployeeDeviceModel;
 import com.arakkhapay.fingerprintattendances.model.EmployeeModel;
 import com.arakkhapay.fingerprintattendances.model.WorkModel;
 import com.arakkhapay.fingerprintattendances.repository.EmployeeRepository;
+import com.arakkhapay.fingerprintattendances.service.EmployeeDeviceService;
 import com.arakkhapay.fingerprintattendances.service.WorkService;
 
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 @Controller
 @RequestMapping("")
@@ -21,8 +24,23 @@ import lombok.RequiredArgsConstructor;
 public class FingerprintController {
 	private final WorkService workSer;
 	private final EmployeeRepository repo;
+	private final EmployeeDeviceService ser;
+	
 	@GetMapping("/login")
-	public String index(Authentication authentication, Model model) {
+	public String index(Authentication authentication, Model model,HttpServletRequest request) {
+		
+		// Browser က Request ပို့လာတဲ့ Ip ကိုယူမယ်
+		String requestIp = request.getRemoteAddr();
+		
+		System.out.println("Browser IP:" + requestIp);
+		
+		// IP နဲ့ Registered Device ကိုရှာမယ်
+		EmployeeDeviceModel device = ser.findEmployeeByIp(requestIp);
+		
+		if(device !=null) {
+			
+		}
+		
 		boolean loggedIn = authentication != null
 				&&  authentication.isAuthenticated()
 				&& !(authentication instanceof AnonymousAuthenticationToken);
@@ -37,6 +55,7 @@ public class FingerprintController {
 		}
 				return "index";
 	}
+	
 	@GetMapping( "/dashboard")
     public String dashboard(Model model) {
 		model.addAttribute("dto", new WorkDto());

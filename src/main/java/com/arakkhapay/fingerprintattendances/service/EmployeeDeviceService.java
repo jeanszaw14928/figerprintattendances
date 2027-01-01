@@ -81,4 +81,9 @@ public class EmployeeDeviceService {
 	public long getBlockedDevices() {
 		return employeedevicerepo.countByActiveFalse();
 	}
+	
+	// IP Address နဲ့ Active Device ကိုရှာရန်
+	public EmployeeDeviceModel findEmployeeByIp(String ipAddress) {
+		return employeedevicerepo.findByIpAddressAndActiveTrue(ipAddress).orElse(null);
+	}
 }

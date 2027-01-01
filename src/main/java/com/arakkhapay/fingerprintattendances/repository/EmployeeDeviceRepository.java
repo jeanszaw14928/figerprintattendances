@@ -27,4 +27,7 @@ public interface EmployeeDeviceRepository extends JpaRepository<EmployeeDeviceMo
 	long countByActiveTrue();
 	// Blocked Count
 	long countByActiveFalse();
+	
+	// Ip Address နဲ့ Active Device ကိုရှာရန်
+	Optional<EmployeeDeviceModel> findByIpAddressAndActiveTrue(String ipAddress);
 	}
